@@ -1,0 +1,1133 @@
+{
+  "engine": "MultiModalDepthDetailEngine",
+  "version": "2.0.0",
+  "analyzer_count": 15,
+  "analyzers_registered": [
+    {
+      "id": "01_mediapipe_facemesh_478",
+      "name": "MediaPipe 478-pt 3D Attention FaceMesh & Iris",
+      "domain": "face_3d_landmarks",
+      "backend": "mediapipe-tflite"
+    },
+    {
+      "id": "02_3ddfa_v2_3dmm_dense",
+      "name": "3DDFA_V2 38,365-Vertex Basel 3DMM Dense Face Reconstruction",
+      "domain": "face_dense_depth",
+      "backend": "pytorch-3ddfa-v2"
+    },
+    {
+      "id": "03_dlib_68pt_ert",
+      "name": "Dlib 68-Point ERT Jawline, Chin & Vermilion Contour",
+      "domain": "face_2d_contours",
+      "backend": "dlib-ert"
+    },
+    {
+      "id": "04_dlib_resnet128_identity",
+      "name": "Dlib ResNet-29 128-D Craniofacial Identity Embedding",
+      "domain": "identity_consistency",
+      "backend": "dlib-resnet"
+    },
+    {
+      "id": "05_facenet_mtcnn_5pt",
+      "name": "FaceNet-PyTorch Cascaded MTCNN Face & 5-Point Anchor",
+      "domain": "face_detection_anchors",
+      "backend": "pytorch-mtcnn"
+    },
+    {
+      "id": "06_midas_v21_monocular_depth",
+      "name": "MiDaS v2.1 Neural Monocular Scene/Portrait/Garment Depth",
+      "domain": "monocular_depth",
+      "backend": "litert-tflite"
+    },
+    {
+      "id": "07_bisenet_19class_parsing",
+      "name": "BiSeNet 19-Class Semantic Face, Hair, Neck & Clothing Parser",
+      "domain": "semantic_parsing",
+      "backend": "pytorch-bisenet"
+    },
+    {
+      "id": "08_mediapipe_pose_matting",
+      "name": "MediaPipe 33-Pt 3D Pose + Selfie Matting & Garment Geometry",
+      "domain": "body_garment_silhouette",
+      "backend": "mediapipe-pose"
+    },
+    {
+      "id": "09_frankot_chellappa_sfs",
+      "name": "Frankot-Chellappa Photometric Shape-from-Shading Micro-Depth",
+      "domain": "photometric_micro_relief",
+      "backend": "scipy-fft"
+    },
+    {
+      "id": "10_kornia_multicue_depth_fusion",
+      "name": "Kornia Spatial Tensor Normals, Curvature & Multi-Cue Depth Fusion",
+      "domain": "fused_metric_depth",
+      "backend": "kornia-torch"
+    },
+    {
+      "id": "11_hessian_frangi_sato_meijering",
+      "name": "Frangi, Sato & Meijering Hessian Wrinkle, Crease & Seam Detector",
+      "domain": "wrinkles_and_seams",
+      "backend": "scikit-image"
+    },
+    {
+      "id": "12_gabor_orientation_bank",
+      "name": "2D Gabor Filter Bank for Hair Flow, Brow Angle & Fabric Weave",
+      "domain": "anisotropic_flow",
+      "backend": "scikit-image"
+    },
+    {
+      "id": "13_pywavelets_multiscale_drape",
+      "name": "PyWavelets 2D Multi-Scale Cloth Drape & Fold Decomposer",
+      "domain": "clothing_drape_folds",
+      "backend": "pywavelets"
+    },
+    {
+      "id": "14_gudhi_persistent_homology",
+      "name": "GUDHI Topological Persistent Homology Fold & Crease Ranker",
+      "domain": "topological_folds",
+      "backend": "gudhi-tda"
+    },
+    {
+      "id": "15_mahotas_colour_material_albedo",
+      "name": "Mahotas Haralick/Zernike Texture + Colour-Science CIE LAB Albedo",
+      "domain": "material_and_chromatics",
+      "backend": "mahotas-colour"
+    }
+  ],
+  "photos_analyzed": 6,
+  "faces_detected": 6,
+  "identity_verification": {
+    "embeddings_compared": 6,
+    "median_centroid_l2_distance": 0.394,
+    "max_l2_distance": 0.4372,
+    "same_subject_confidence": 0.6133,
+    "same_subject_verified": true
+  },
+  "facial_geometry_and_depth": {
+    "gender_prior": 0.08,
+    "age_prior": 0.3461,
+    "weight_prior": 0.6507,
+    "muscle_prior": 0.5,
+    "face_width_to_height": 0.8437,
+    "jaw_to_cheek_ratio": 0.7679,
+    "chin_height_ratio": 0.1347,
+    "chin_prominence": 0.1954,
+    "nose_length_ratio": 0.3179,
+    "nose_width_ratio": 0.2635,
+    "nose_depth_projection": 0.6279,
+    "nose_bridge_hump": -0.0341,
+    "nose_tip_tilt": 0.0649,
+    "lip_fullness_ratio": 0.1379,
+    "upper_to_lower_lip_ratio": 0.5729,
+    "mouth_width_ratio": 0.323,
+    "cupids_bow_depth": 0.0569,
+    "eye_spacing_ratio": 0.6772,
+    "eye_openness_ratio": 0.3366,
+    "eye_tilt_deg": -7.9537,
+    "brow_height_ratio": 0.1231,
+    "brow_arch_ratio": 0.0512,
+    "forehead_height_ratio": 0.3152,
+    "forehead_slope": -0.069,
+    "cheekbone_prominence": 0.4136,
+    "ear_height_ratio": 0.36,
+    "neck_width_ratio": 0.48,
+    "shoulder_to_head_ratio": 1.85
+  },
+  "facial_micro_details": {
+    "nasolabial_crease_depth": 0.0561,
+    "forehead_wrinkle_depth": 0.0329,
+    "periorbital_wrinkle_depth": 0.1738,
+    "skin_pore_roughness": 0.62,
+    "hair_volume": 1.3619,
+    "hair_length_ratio": 1.4433
+  },
+  "clothing_and_fabric_details": {
+    "garment_present": true,
+    "garment_style": "tailored_draped_garment",
+    "neckline_type": "v_neck_or_open_collar",
+    "fabric_material_class": "structured_coarse_denim_or_knit",
+    "collar_v_depth": 0.3382,
+    "collar_opening_width": 0.4037,
+    "fold_amplitude": 0.3215,
+    "drape_spatial_frequency": 0.8023,
+    "seam_ridge_sharpness": 0.0541,
+    "persistent_fold_count": 151
+  },
+  "chromatics_and_materials": {
+    "skin_tone_rgb": [
+      0.755,
+      0.527,
+      0.524
+    ],
+    "skin_tone_hex": "#c18686",
+    "skin_ita_deg": 53.486,
+    "hair_color_rgb": [
+      0.124,
+      0.082,
+      0.096
+    ],
+    "hair_color_hex": "#201518",
+    "lip_color_rgb": [
+      0.688,
+      0.386,
+      0.408
+    ],
+    "lip_color_hex": "#af6268",
+    "garment_primary_rgb": [
+      0.196,
+      0.127,
+      0.257
+    ],
+    "garment_primary_hex": "#322042",
+    "garment_secondary_rgb": [
+      0.488,
+      0.414,
+      0.529
+    ],
+    "garment_secondary_hex": "#7c6a87"
+  },
+  "sculpt_mode": "bust",
+  "elapsed_sec": 9.496,
+  "per_image": [
+    {
+      "file": "subject_01_1000130249.jpg",
+      "width": 1280,
+      "height": 720,
+      "analyzers": {
+        "05_facenet_mtcnn_5pt": {
+          "detected": true,
+          "confidence": 0.9996,
+          "bbox": [
+            420.6,
+            -103.9,
+            868.8,
+            487.4
+          ],
+          "anchors_5pt": [
+            [
+              584.1,
+              106.5
+            ],
+            [
+              796.1,
+              95.8
+            ],
+            [
+              724.1,
+              257.3
+            ],
+            [
+              614.4,
+              353.0
+            ],
+            [
+              765.9,
+              341.1
+            ]
+          ]
+        },
+        "01_mediapipe_facemesh_478": {
+          "detected": true,
+          "landmark_count": 478,
+          "yaw_asymmetry": 0.3724,
+          "face_width_to_height": 0.8392,
+          "jaw_to_cheek_ratio": 0.7711,
+          "nose_depth_projection": 0.6398,
+          "eye_openness_ratio": 0.3408
+        },
+        "02_3ddfa_v2_3dmm_dense": {
+          "detected": true,
+          "dense_vertices": 38365,
+          "dense_triangles": 76073,
+          "bfm_shape_l2": 741452.6875,
+          "bfm_expression_l2": 1.4588,
+          "mm_jaw_to_cheek": 0.7906,
+          "mm_nose_projection": 0.7844
+        },
+        "03_dlib_68pt_ert": {
+          "detected": true,
+          "jaw_to_cheek_ratio": 0.7859,
+          "mouth_to_cheek_ratio": 0.3472,
+          "nose_to_cheek_ratio": 0.2059,
+          "mediapipe_agreement": 0.9556
+        },
+        "04_dlib_resnet128_identity": {
+          "detected": true,
+          "embedding_dim": 128,
+          "embedding_norm": 1.4839,
+          "embedding_head8": [
+            -0.0369,
+            0.0486,
+            0.017,
+            -0.0674,
+            -0.056,
+            0.0398,
+            -0.0704,
+            -0.0576
+          ]
+        },
+        "06_midas_v21_monocular_depth": {
+          "executed": true,
+          "depth_dynamic_range": 1.0125,
+          "depth_std": 0.3275
+        },
+        "07_bisenet_19class_parsing": {
+          "executed": true,
+          "classes_detected": {
+            "skin": 115065,
+            "l_brow": 1802,
+            "l_eye": 1324,
+            "r_eye": 1122,
+            "nose": 17754,
+            "upper_lip": 2789,
+            "lower_lip": 4511,
+            "neck": 14763,
+            "clothing": 17391,
+            "hair": 380984
+          },
+          "glasses_detected": false
+        },
+        "08_mediapipe_pose_matting": {
+          "pose_detected": true,
+          "person_coverage": 0.6537,
+          "clothing_pixels": 81803,
+          "neckline_type": "v_neck_or_open_collar",
+          "collar_v_depth": 0.85
+        },
+        "09_frankot_chellappa_sfs": {
+          "executed": true,
+          "relief_rms": 0.3236,
+          "normal_grad_mean": 0.4208
+        },
+        "10_kornia_multicue_depth_fusion": {
+          "executed": true,
+          "mean_curvature_abs": 0.00227,
+          "mean_surface_normal_z": 0.9987
+        },
+        "11_hessian_frangi_sato_meijering": {
+          "executed": true,
+          "nasolabial_crease_index": 0.0379,
+          "forehead_line_index": 0.0537,
+          "periorbital_line_index": 0.162,
+          "garment_seam_ridge_index": 0.0488
+        },
+        "12_gabor_orientation_bank": {
+          "executed": true,
+          "dominant_orientation_deg": 0,
+          "anisotropy_ratio": 0.1057,
+          "band_energies": {
+            "0": 0.00758,
+            "45": 0.00578,
+            "90": 0.00492,
+            "135": 0.00685
+          }
+        },
+        "13_pywavelets_multiscale_drape": {
+          "executed": true,
+          "wavelet": "sym4_level3",
+          "drape_lowfreq_share": 0.1768,
+          "fold_midfreq_share": 0.2767,
+          "weave_highfreq_share": 0.5465,
+          "fold_amplitude": 0.3332
+        },
+        "14_gudhi_persistent_homology": {
+          "executed": true,
+          "significant_fold_ridges": 157,
+          "total_topological_persistence": 24.7448
+        },
+        "15_mahotas_colour_material_albedo": {
+          "executed": true,
+          "fabric_material_class": "structured_coarse_denim_or_knit",
+          "haralick_contrast": 1321.804,
+          "haralick_entropy": 11.901,
+          "zernike_l2": 0.321,
+          "cie_lab_skin": [
+            59.94,
+            17.16,
+            12.09
+          ],
+          "skin_ita_angle_deg": 40.99
+        }
+      }
+    },
+    {
+      "file": "subject_02_1000122234.jpg",
+      "width": 1280,
+      "height": 720,
+      "analyzers": {
+        "05_facenet_mtcnn_5pt": {
+          "detected": true,
+          "confidence": 0.9944,
+          "bbox": [
+            435.0,
+            -83.0,
+            899.5,
+            493.6
+          ],
+          "anchors_5pt": [
+            [
+              581.2,
+              132.3
+            ],
+            [
+              804.4,
+              102.9
+            ],
+            [
+              723.3,
+              277.5
+            ],
+            [
+              587.4,
+              342.5
+            ],
+            [
+              796.0,
+              321.6
+            ]
+          ]
+        },
+        "01_mediapipe_facemesh_478": {
+          "detected": true,
+          "landmark_count": 478,
+          "yaw_asymmetry": 0.2294,
+          "face_width_to_height": 0.8437,
+          "jaw_to_cheek_ratio": 0.7802,
+          "nose_depth_projection": 0.6159,
+          "eye_openness_ratio": 0.2654
+        },
+        "02_3ddfa_v2_3dmm_dense": {
+          "detected": true,
+          "dense_vertices": 38365,
+          "dense_triangles": 76073,
+          "bfm_shape_l2": 1072596.125,
+          "bfm_expression_l2": 4.8958,
+          "mm_jaw_to_cheek": 0.7994,
+          "mm_nose_projection": 0.7537
+        },
+        "03_dlib_68pt_ert": {
+          "detected": true,
+          "jaw_to_cheek_ratio": 0.7346,
+          "mouth_to_cheek_ratio": 0.447,
+          "nose_to_cheek_ratio": 0.2268,
+          "mediapipe_agreement": 0.8632
+        },
+        "04_dlib_resnet128_identity": {
+          "detected": true,
+          "embedding_dim": 128,
+          "embedding_norm": 1.4319,
+          "embedding_head8": [
+            0.0028,
+            0.0654,
+            -0.0007,
+            -0.0984,
+            -0.1077,
+            -0.0209,
+            -0.0384,
+            -0.0764
+          ]
+        },
+        "06_midas_v21_monocular_depth": {
+          "executed": true,
+          "depth_dynamic_range": 1.0327,
+          "depth_std": 0.3188
+        },
+        "07_bisenet_19class_parsing": {
+          "executed": true,
+          "classes_detected": {
+            "skin": 96729,
+            "nose": 17179,
+            "mouth_interior": 5198,
+            "upper_lip": 1719,
+            "lower_lip": 6675,
+            "neck": 1699,
+            "clothing": 160915,
+            "hair": 403374
+          },
+          "glasses_detected": false
+        },
+        "08_mediapipe_pose_matting": {
+          "pose_detected": true,
+          "person_coverage": 0.7913,
+          "clothing_pixels": 175698,
+          "neckline_type": "crew_or_classic",
+          "collar_v_depth": 0.18
+        },
+        "09_frankot_chellappa_sfs": {
+          "executed": true,
+          "relief_rms": 0.3098,
+          "normal_grad_mean": 0.2315
+        },
+        "10_kornia_multicue_depth_fusion": {
+          "executed": true,
+          "mean_curvature_abs": 0.00165,
+          "mean_surface_normal_z": 0.9991
+        },
+        "11_hessian_frangi_sato_meijering": {
+          "executed": true,
+          "nasolabial_crease_index": 0.0502,
+          "forehead_line_index": 0.1353,
+          "periorbital_line_index": 0.2318,
+          "garment_seam_ridge_index": 0.0713
+        },
+        "12_gabor_orientation_bank": {
+          "executed": true,
+          "dominant_orientation_deg": 0,
+          "anisotropy_ratio": 0.0506,
+          "band_energies": {
+            "0": 0.00446,
+            "45": 0.00366,
+            "90": 0.00366,
+            "135": 0.00407
+          }
+        },
+        "13_pywavelets_multiscale_drape": {
+          "executed": true,
+          "wavelet": "sym4_level3",
+          "drape_lowfreq_share": 0.2186,
+          "fold_midfreq_share": 0.3121,
+          "weave_highfreq_share": 0.4694,
+          "fold_amplitude": 0.3569
+        },
+        "14_gudhi_persistent_homology": {
+          "executed": true,
+          "significant_fold_ridges": 153,
+          "total_topological_persistence": 25.5268
+        },
+        "15_mahotas_colour_material_albedo": {
+          "executed": true,
+          "fabric_material_class": "structured_coarse_denim_or_knit",
+          "haralick_contrast": 1346.818,
+          "haralick_entropy": 12.0159,
+          "zernike_l2": 0.3201,
+          "cie_lab_skin": [
+            61.51,
+            18.66,
+            12.7
+          ],
+          "skin_ita_angle_deg": 40.32
+        }
+      }
+    },
+    {
+      "file": "subject_03_1000122803.jpg",
+      "width": 1280,
+      "height": 721,
+      "analyzers": {
+        "05_facenet_mtcnn_5pt": {
+          "detected": true,
+          "confidence": 0.9988,
+          "bbox": [
+            374.5,
+            -139.0,
+            847.7,
+            488.2
+          ],
+          "anchors_5pt": [
+            [
+              541.7,
+              103.7
+            ],
+            [
+              758.6,
+              83.9
+            ],
+            [
+              687.6,
+              253.3
+            ],
+            [
+              573.9,
+              349.1
+            ],
+            [
+              734.0,
+              331.6
+            ]
+          ]
+        },
+        "01_mediapipe_facemesh_478": {
+          "detected": true,
+          "landmark_count": 478,
+          "yaw_asymmetry": 0.1897,
+          "face_width_to_height": 0.8626,
+          "jaw_to_cheek_ratio": 0.7679,
+          "nose_depth_projection": 0.6496,
+          "eye_openness_ratio": 0.3661
+        },
+        "02_3ddfa_v2_3dmm_dense": {
+          "detected": true,
+          "dense_vertices": 38365,
+          "dense_triangles": 76073,
+          "bfm_shape_l2": 926691.4375,
+          "bfm_expression_l2": 1.6888,
+          "mm_jaw_to_cheek": 0.7781,
+          "mm_nose_projection": 0.7794
+        },
+        "03_dlib_68pt_ert": {
+          "detected": true,
+          "jaw_to_cheek_ratio": 0.7486,
+          "mouth_to_cheek_ratio": 0.3787,
+          "nose_to_cheek_ratio": 0.2176,
+          "mediapipe_agreement": 0.9423
+        },
+        "04_dlib_resnet128_identity": {
+          "detected": true,
+          "embedding_dim": 128,
+          "embedding_norm": 1.467,
+          "embedding_head8": [
+            -0.0237,
+            0.0878,
+            0.0834,
+            -0.0898,
+            -0.1069,
+            -0.0351,
+            -0.0726,
+            -0.0325
+          ]
+        },
+        "06_midas_v21_monocular_depth": {
+          "executed": true,
+          "depth_dynamic_range": 1.0526,
+          "depth_std": 0.3526
+        },
+        "07_bisenet_19class_parsing": {
+          "executed": true,
+          "classes_detected": {
+            "skin": 75560,
+            "l_brow": 1405,
+            "eye_glasses": 40712,
+            "nose": 16939,
+            "upper_lip": 3504,
+            "lower_lip": 4864,
+            "neck": 5476,
+            "clothing": 191266,
+            "hair": 326984
+          },
+          "glasses_detected": true
+        },
+        "08_mediapipe_pose_matting": {
+          "pose_detected": true,
+          "person_coverage": 0.7219,
+          "clothing_pixels": 201435,
+          "neckline_type": "v_neck_or_open_collar",
+          "collar_v_depth": 0.7083
+        },
+        "09_frankot_chellappa_sfs": {
+          "executed": true,
+          "relief_rms": 0.3187,
+          "normal_grad_mean": 0.3168
+        },
+        "10_kornia_multicue_depth_fusion": {
+          "executed": true,
+          "mean_curvature_abs": 0.00201,
+          "mean_surface_normal_z": 0.9988
+        },
+        "11_hessian_frangi_sato_meijering": {
+          "executed": true,
+          "nasolabial_crease_index": 0.0306,
+          "forehead_line_index": 0.0044,
+          "periorbital_line_index": 0.1073,
+          "garment_seam_ridge_index": 0.0595
+        },
+        "12_gabor_orientation_bank": {
+          "executed": true,
+          "dominant_orientation_deg": 0,
+          "anisotropy_ratio": 0.1203,
+          "band_energies": {
+            "0": 0.0089,
+            "45": 0.00662,
+            "90": 0.00557,
+            "135": 0.00659
+          }
+        },
+        "13_pywavelets_multiscale_drape": {
+          "executed": true,
+          "wavelet": "sym4_level3",
+          "drape_lowfreq_share": 0.1513,
+          "fold_midfreq_share": 0.2662,
+          "weave_highfreq_share": 0.5825,
+          "fold_amplitude": 0.3097
+        },
+        "14_gudhi_persistent_homology": {
+          "executed": true,
+          "significant_fold_ridges": 156,
+          "total_topological_persistence": 24.591
+        },
+        "15_mahotas_colour_material_albedo": {
+          "executed": true,
+          "fabric_material_class": "structured_coarse_denim_or_knit",
+          "haralick_contrast": 1739.889,
+          "haralick_entropy": 12.0752,
+          "zernike_l2": 0.32,
+          "cie_lab_skin": [
+            64.77,
+            16.71,
+            10.6
+          ],
+          "skin_ita_angle_deg": 57.27
+        }
+      }
+    },
+    {
+      "file": "subject_04_1000054911.jpg",
+      "width": 720,
+      "height": 1280,
+      "analyzers": {
+        "05_facenet_mtcnn_5pt": {
+          "detected": false
+        },
+        "01_mediapipe_facemesh_478": {
+          "detected": true,
+          "landmark_count": 478,
+          "yaw_asymmetry": 0.3301,
+          "face_width_to_height": 0.8423,
+          "jaw_to_cheek_ratio": 0.7614,
+          "nose_depth_projection": 0.5723,
+          "eye_openness_ratio": 0.3656
+        },
+        "02_3ddfa_v2_3dmm_dense": {
+          "detected": true,
+          "dense_vertices": 38365,
+          "dense_triangles": 76073,
+          "bfm_shape_l2": 714775.1875,
+          "bfm_expression_l2": 1.8872,
+          "mm_jaw_to_cheek": 0.7974,
+          "mm_nose_projection": 0.7848
+        },
+        "03_dlib_68pt_ert": {
+          "detected": true,
+          "jaw_to_cheek_ratio": 0.7187,
+          "mouth_to_cheek_ratio": 0.3368,
+          "nose_to_cheek_ratio": 0.1887,
+          "mediapipe_agreement": 0.8717
+        },
+        "04_dlib_resnet128_identity": {
+          "detected": true,
+          "embedding_dim": 128,
+          "embedding_norm": 1.4522,
+          "embedding_head8": [
+            -0.0667,
+            0.0648,
+            0.0409,
+            -0.0369,
+            -0.0841,
+            0.0954,
+            0.0395,
+            -0.016
+          ]
+        },
+        "06_midas_v21_monocular_depth": {
+          "executed": true,
+          "depth_dynamic_range": 1.0087,
+          "depth_std": 0.2853
+        },
+        "07_bisenet_19class_parsing": {
+          "executed": true,
+          "classes_detected": {
+            "skin": 119608,
+            "l_eye": 429,
+            "r_eye": 1875,
+            "r_ear": 7084,
+            "ear_ring": 365,
+            "nose": 19270,
+            "upper_lip": 2204,
+            "lower_lip": 3686,
+            "neck": 85673,
+            "necklace": 5145,
+            "clothing": 256004,
+            "hair": 361581
+          },
+          "glasses_detected": false
+        },
+        "08_mediapipe_pose_matting": {
+          "pose_detected": true,
+          "person_coverage": 0.9961,
+          "clothing_pixels": 301963,
+          "neckline_type": "v_neck_or_open_collar",
+          "collar_v_depth": 0.4964
+        },
+        "09_frankot_chellappa_sfs": {
+          "executed": true,
+          "relief_rms": 0.323,
+          "normal_grad_mean": 0.3751
+        },
+        "10_kornia_multicue_depth_fusion": {
+          "executed": true,
+          "mean_curvature_abs": 0.00253,
+          "mean_surface_normal_z": 0.9986
+        },
+        "11_hessian_frangi_sato_meijering": {
+          "executed": true,
+          "nasolabial_crease_index": 0.0685,
+          "forehead_line_index": 0.0122,
+          "periorbital_line_index": 0.1856,
+          "garment_seam_ridge_index": 0.0351
+        },
+        "12_gabor_orientation_bank": {
+          "executed": true,
+          "dominant_orientation_deg": 0,
+          "anisotropy_ratio": 0.1689,
+          "band_energies": {
+            "0": 0.00862,
+            "45": 0.00634,
+            "90": 0.00442,
+            "135": 0.00545
+          }
+        },
+        "13_pywavelets_multiscale_drape": {
+          "executed": true,
+          "wavelet": "sym4_level3",
+          "drape_lowfreq_share": 0.2576,
+          "fold_midfreq_share": 0.2562,
+          "weave_highfreq_share": 0.4863,
+          "fold_amplitude": 0.2527
+        },
+        "14_gudhi_persistent_homology": {
+          "executed": true,
+          "significant_fold_ridges": 79,
+          "total_topological_persistence": 13.8468
+        },
+        "15_mahotas_colour_material_albedo": {
+          "executed": true,
+          "fabric_material_class": "structured_coarse_denim_or_knit",
+          "haralick_contrast": 957.867,
+          "haralick_entropy": 11.0374,
+          "zernike_l2": 0.3268,
+          "cie_lab_skin": [
+            62.1,
+            36.89,
+            2.52
+          ],
+          "skin_ita_angle_deg": 80.64
+        }
+      }
+    },
+    {
+      "file": "subject_05_1000054915.jpg",
+      "width": 1280,
+      "height": 720,
+      "analyzers": {
+        "05_facenet_mtcnn_5pt": {
+          "detected": true,
+          "confidence": 1.0,
+          "bbox": [
+            451.0,
+            -175.9,
+            881.6,
+            390.7
+          ],
+          "anchors_5pt": [
+            [
+              614.2,
+              36.8
+            ],
+            [
+              811.3,
+              30.9
+            ],
+            [
+              744.2,
+              183.8
+            ],
+            [
+              604.3,
+              239.9
+            ],
+            [
+              778.0,
+              244.6
+            ]
+          ]
+        },
+        "01_mediapipe_facemesh_478": {
+          "detected": true,
+          "landmark_count": 478,
+          "yaw_asymmetry": 0.4717,
+          "face_width_to_height": 0.806,
+          "jaw_to_cheek_ratio": 0.7963,
+          "nose_depth_projection": 0.5969,
+          "eye_openness_ratio": 0.286
+        },
+        "02_3ddfa_v2_3dmm_dense": {
+          "detected": true,
+          "dense_vertices": 38365,
+          "dense_triangles": 76073,
+          "bfm_shape_l2": 503099.3438,
+          "bfm_expression_l2": 2.9204,
+          "mm_jaw_to_cheek": 0.8099,
+          "mm_nose_projection": 0.7332
+        },
+        "03_dlib_68pt_ert": {
+          "detected": true,
+          "jaw_to_cheek_ratio": 0.7578,
+          "mouth_to_cheek_ratio": 0.432,
+          "nose_to_cheek_ratio": 0.2262,
+          "mediapipe_agreement": 0.8845
+        },
+        "04_dlib_resnet128_identity": {
+          "detected": true,
+          "embedding_dim": 128,
+          "embedding_norm": 1.5004,
+          "embedding_head8": [
+            -0.0743,
+            0.1004,
+            0.0251,
+            -0.0597,
+            -0.1834,
+            0.0215,
+            -0.082,
+            -0.0391
+          ]
+        },
+        "06_midas_v21_monocular_depth": {
+          "executed": true,
+          "depth_dynamic_range": 1.0135,
+          "depth_std": 0.3249
+        },
+        "07_bisenet_19class_parsing": {
+          "executed": true,
+          "classes_detected": {
+            "skin": 83343,
+            "l_brow": 1094,
+            "r_brow": 1073,
+            "l_eye": 649,
+            "r_eye": 856,
+            "nose": 15695,
+            "mouth_interior": 2629,
+            "upper_lip": 1136,
+            "lower_lip": 4211,
+            "neck": 10580,
+            "clothing": 232879,
+            "hair": 243438,
+            "hat": 26329
+          },
+          "glasses_detected": false
+        },
+        "08_mediapipe_pose_matting": {
+          "pose_detected": true,
+          "person_coverage": 0.729,
+          "clothing_pixels": 293948,
+          "neckline_type": "crew_or_classic",
+          "collar_v_depth": 0.18
+        },
+        "09_frankot_chellappa_sfs": {
+          "executed": true,
+          "relief_rms": 0.3043,
+          "normal_grad_mean": 0.1848
+        },
+        "10_kornia_multicue_depth_fusion": {
+          "executed": true,
+          "mean_curvature_abs": 0.00208,
+          "mean_surface_normal_z": 0.9991
+        },
+        "11_hessian_frangi_sato_meijering": {
+          "executed": true,
+          "nasolabial_crease_index": 0.0621,
+          "forehead_line_index": 0.0064,
+          "periorbital_line_index": 0.0341,
+          "garment_seam_ridge_index": 0.0431
+        },
+        "12_gabor_orientation_bank": {
+          "executed": true,
+          "dominant_orientation_deg": 90,
+          "anisotropy_ratio": 0.0569,
+          "band_energies": {
+            "0": 0.00413,
+            "45": 0.00504,
+            "90": 0.00522,
+            "135": 0.00476
+          }
+        },
+        "13_pywavelets_multiscale_drape": {
+          "executed": true,
+          "wavelet": "sym4_level3",
+          "drape_lowfreq_share": 0.219,
+          "fold_midfreq_share": 0.3389,
+          "weave_highfreq_share": 0.4421,
+          "fold_amplitude": 0.2956
+        },
+        "14_gudhi_persistent_homology": {
+          "executed": true,
+          "significant_fold_ridges": 113,
+          "total_topological_persistence": 19.1964
+        },
+        "15_mahotas_colour_material_albedo": {
+          "executed": true,
+          "fabric_material_class": "structured_coarse_denim_or_knit",
+          "haralick_contrast": 966.323,
+          "haralick_entropy": 11.3832,
+          "zernike_l2": 0.3196,
+          "cie_lab_skin": [
+            58.0,
+            29.72,
+            7.23
+          ],
+          "skin_ita_angle_deg": 49.7
+        }
+      }
+    },
+    {
+      "file": "subject_06_1000054772.jpg",
+      "width": 1280,
+      "height": 720,
+      "analyzers": {
+        "05_facenet_mtcnn_5pt": {
+          "detected": true,
+          "confidence": 0.9997,
+          "bbox": [
+            464.3,
+            -29.0,
+            873.5,
+            471.3
+          ],
+          "anchors_5pt": [
+            [
+              629.8,
+              138.6
+            ],
+            [
+              813.4,
+              155.0
+            ],
+            [
+              749.4,
+              253.9
+            ],
+            [
+              634.2,
+              338.6
+            ],
+            [
+              784.6,
+              348.8
+            ]
+          ]
+        },
+        "01_mediapipe_facemesh_478": {
+          "detected": true,
+          "landmark_count": 478,
+          "yaw_asymmetry": 0.4967,
+          "face_width_to_height": 0.8121,
+          "jaw_to_cheek_ratio": 0.792,
+          "nose_depth_projection": 0.6806,
+          "eye_openness_ratio": 0.3324
+        },
+        "02_3ddfa_v2_3dmm_dense": {
+          "detected": true,
+          "dense_vertices": 38365,
+          "dense_triangles": 76073,
+          "bfm_shape_l2": 2222633.25,
+          "bfm_expression_l2": 1.5226,
+          "mm_jaw_to_cheek": 0.8029,
+          "mm_nose_projection": 0.7797
+        },
+        "03_dlib_68pt_ert": {
+          "detected": true,
+          "jaw_to_cheek_ratio": 0.7554,
+          "mouth_to_cheek_ratio": 0.3751,
+          "nose_to_cheek_ratio": 0.1925,
+          "mediapipe_agreement": 0.8901
+        },
+        "04_dlib_resnet128_identity": {
+          "detected": true,
+          "embedding_dim": 128,
+          "embedding_norm": 1.4215,
+          "embedding_head8": [
+            -0.0313,
+            -0.0078,
+            -0.0054,
+            -0.0708,
+            -0.0753,
+            -0.0447,
+            -0.0435,
+            -0.0633
+          ]
+        },
+        "06_midas_v21_monocular_depth": {
+          "executed": true,
+          "depth_dynamic_range": 1.005,
+          "depth_std": 0.3707
+        },
+        "07_bisenet_19class_parsing": {
+          "executed": true,
+          "classes_detected": {
+            "skin": 98667,
+            "r_brow": 1639,
+            "l_eye": 1122,
+            "r_eye": 1299,
+            "nose": 12264,
+            "mouth_interior": 200,
+            "upper_lip": 4392,
+            "lower_lip": 5075,
+            "neck": 28314,
+            "hair": 410699
+          },
+          "glasses_detected": false
+        },
+        "08_mediapipe_pose_matting": {
+          "pose_detected": true,
+          "person_coverage": 0.6951,
+          "clothing_pixels": 15532,
+          "neckline_type": "crew_or_classic",
+          "collar_v_depth": 0.18
+        },
+        "09_frankot_chellappa_sfs": {
+          "executed": true,
+          "relief_rms": 0.3312,
+          "normal_grad_mean": 0.637
+        },
+        "10_kornia_multicue_depth_fusion": {
+          "executed": true,
+          "mean_curvature_abs": 0.00289,
+          "mean_surface_normal_z": 0.9983
+        },
+        "11_hessian_frangi_sato_meijering": {
+          "executed": true,
+          "nasolabial_crease_index": 0.0772,
+          "forehead_line_index": 0.1067,
+          "periorbital_line_index": 0.3723,
+          "garment_seam_ridge_index": 0.1032
+        },
+        "12_gabor_orientation_bank": {
+          "executed": true,
+          "dominant_orientation_deg": 0,
+          "anisotropy_ratio": 0.0687,
+          "band_energies": {
+            "0": 0.00663,
+            "45": 0.0056,
+            "90": 0.00536,
+            "135": 0.00507
+          }
+        },
+        "13_pywavelets_multiscale_drape": {
+          "executed": true,
+          "wavelet": "sym4_level3",
+          "drape_lowfreq_share": 0.1594,
+          "fold_midfreq_share": 0.3168,
+          "weave_highfreq_share": 0.5238,
+          "fold_amplitude": 0.3417
+        },
+        "14_gudhi_persistent_homology": {
+          "executed": true,
+          "significant_fold_ridges": 149,
+          "total_topological_persistence": 23.7736
+        },
+        "15_mahotas_colour_material_albedo": {
+          "executed": true,
+          "fabric_material_class": "structured_coarse_denim_or_knit",
+          "haralick_contrast": 2355.862,
+          "haralick_entropy": 12.0508,
+          "zernike_l2": 0.3199,
+          "cie_lab_skin": [
+            72.64,
+            8.6,
+            -0.3
+          ],
+          "skin_ita_angle_deg": 90.05
+        }
+      }
+    }
+  ],
+  "grids_npz_path": "studio/public/models/depth_detail_grids.npz"
+}

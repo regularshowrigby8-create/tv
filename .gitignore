@@ -1,0 +1,9 @@
+.venv/
+.cache/
+node_modules/
+dist/
+references/
+scripts/headless_gl_stubs/*.so*
+scripts/headless_gl_stubs/stubs.c
+__pycache__/
+*.pyc

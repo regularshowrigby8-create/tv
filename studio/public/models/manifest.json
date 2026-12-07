@@ -1,0 +1,85 @@
+{
+  "name": "current_sculpt",
+  "vertices": 36704,
+  "faces": 73324,
+  "submeshes": [
+    "HumanBodySculpt",
+    "SculptedHair",
+    "TailoredGarment",
+    "SculpturePedestal"
+  ],
+  "barycenter_count": 73324,
+  "glb_path": "/home/user/tv/studio/public/models/current_sculpt.glb",
+  "preview_path": "/home/user/tv/studio/public/models/current_sculpt_preview.png",
+  "glb_url": "/models/current_sculpt.glb",
+  "obj_url": "/models/current_sculpt.obj",
+  "preview_url": "/models/current_sculpt_preview.png",
+  "offline_viewer_url": "/models/offline_sculpture_viewer.html",
+  "offline_bundle": {
+    "offline_html_paths": [
+      "/home/user/tv/offline_sculpture_viewer.html",
+      "/home/user/tv/studio/public/models/offline_sculpture_viewer.html"
+    ],
+    "offline_size_mb": 2.88,
+    "embedded_glb_kb": 1644.0
+  },
+  "engine1_summary": {
+    "analyzer_count": 15,
+    "photos_analyzed": 6,
+    "faces_detected": 6,
+    "clothing_details": {
+      "garment_present": true,
+      "garment_style": "tailored_draped_garment",
+      "neckline_type": "v_neck_or_open_collar",
+      "fabric_material_class": "structured_coarse_denim_or_knit",
+      "collar_v_depth": 0.3382,
+      "collar_opening_width": 0.4037,
+      "fold_amplitude": 0.3215,
+      "drape_spatial_frequency": 0.8023,
+      "seam_ridge_sharpness": 0.0541,
+      "persistent_fold_count": 151
+    },
+    "chromatics": {
+      "skin_tone_rgb": [
+        0.755,
+        0.527,
+        0.524
+      ],
+      "skin_tone_hex": "#c18686",
+      "skin_ita_deg": 53.486,
+      "hair_color_rgb": [
+        0.124,
+        0.082,
+        0.096
+      ],
+      "hair_color_hex": "#201518",
+      "lip_color_rgb": [
+        0.688,
+        0.386,
+        0.408
+      ],
+      "lip_color_hex": "#af6268",
+      "garment_primary_rgb": [
+        0.196,
+        0.127,
+        0.257
+      ],
+      "garment_primary_hex": "#322042",
+      "garment_secondary_rgb": [
+        0.488,
+        0.414,
+        0.529
+      ],
+      "garment_secondary_hex": "#7c6a87"
+    }
+  },
+  "engine2_verification": {
+    "overall_passed": true,
+    "quality_score_pct": 100.0,
+    "checks_passed": 10,
+    "checks_total": 10,
+    "solver_status": "sat",
+    "z3_constraints_checked": 75,
+    "analyzer_consensus_score": 0.9012
+  }
+}

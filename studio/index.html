@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>3D Portrait Sculpting Studio</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="badge">15 ANALYZERS · Z3 LOGIC QA · BLENDER 5.0 · OFFLINE VIEWER</span>
+        <h1>3D Human &amp; Garment Sculpting Studio</h1>
+      </div>
+
+      <nav class="mode-tabs" role="tablist">
+        <button id="tab-viewer" class="tab active" type="button">
+          Studio Turntable (Three.js PBR)
+        </button>
+        <button id="tab-sculptgl" class="tab" type="button">
+          Live Clay Brush Editor (SculptGL)
+        </button>
+      </nav>
+
+      <div class="actions">
+        <a
+          id="download-offline-html"
+          class="btn"
+          href="/models/offline_sculpture_viewer.html"
+          download="offline_sculpture_viewer.html"
+          title="Single zero-network HTML file with embedded 3D sculpture & Three.js runtime"
+        >
+          Download Offline 3D File (.HTML)
+        </a>
+        <a id="download-glb" class="btn btn-secondary" href="/models/current_sculpt.glb" download>
+          .GLB
+        </a>
+        <a id="download-obj" class="btn btn-secondary" href="/models/current_sculpt.obj" download>
+          .OBJ
+        </a>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section id="view-three" class="viewport active">
+        <canvas id="three-canvas"></canvas>
+        <div id="tweakpane-container" class="pane-wrap"></div>
+
+        <aside class="info-card">
+          <h2>Multi-Engine Sculpt Telemetry</h2>
+          <div class="stat-grid">
+            <div>
+              <span class="label">Vertices / Tris</span>
+              <strong id="stat-verts">—</strong>
+            </div>
+            <div>
+              <span class="label">Engine 1 Analyzers</span>
+              <strong id="stat-analyzers">15 Active</strong>
+            </div>
+            <div>
+              <span class="label">Engine 2 Z3 &amp; QA</span>
+              <strong id="stat-qa">—</strong>
+            </div>
+            <div>
+              <span class="label">Garment &amp; Photos</span>
+              <strong id="stat-photos">Ready</strong>
+            </div>
+          </div>
+          <p class="hint">
+            Left-drag: 360&deg; Orbit &middot; Scroll/Pinch: Zoom &middot; Right-drag: Pan
+          </p>
+        </aside>
+
+        <div class="cam-bar" aria-label="360 Camera Views & Zoom">
+          <button type="button" class="cam-btn" data-cam="front">Front</button>
+          <button type="button" class="cam-btn" data-cam="left">Left 90&deg;</button>
+          <button type="button" class="cam-btn" data-cam="back">Back 180&deg;</button>
+          <button type="button" class="cam-btn" data-cam="right">Right 90&deg;</button>
+          <button type="button" class="cam-btn" data-cam="top">Top</button>
+          <span class="cam-sep"></span>
+          <button type="button" class="cam-btn" data-cam="zoom-in" title="Zoom In">Zoom +</button>
+          <button type="button" class="cam-btn" data-cam="zoom-out" title="Zoom Out">Zoom &minus;</button>
+          <button type="button" class="cam-btn active" id="btn-spin-360" data-cam="spin">360&deg; Spin: ON</button>
+        </div>
+      </section>
+
+      <section id="view-sculptgl" class="viewport">
+        <iframe
+          id="sculptgl-frame"
+          title="SculptGL Interactive Brush Editor"
+          src="about:blank"
+        ></iframe>
+      </section>
+    </main>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

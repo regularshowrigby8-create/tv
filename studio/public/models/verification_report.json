@@ -1,0 +1,130 @@
+{
+  "engine": "SculptLogicVerificationEngine",
+  "version": "2.0.0",
+  "overall_passed": true,
+  "quality_score_pct": 100.0,
+  "checks_passed": 10,
+  "checks_total": 10,
+  "elapsed_sec": 0.104,
+  "verified_plan_summary": {
+    "solver_status": "sat",
+    "z3_constraints_checked": 75,
+    "z3_adjustments_made": [
+      "chin_height_ratio: 0.1347 -> 0.1400 (Z3 constraint clamp)",
+      "shoulder_to_head_ratio: 1.8500 -> 2.0500 (Z3 constraint clamp)",
+      "skin_clearance_mm: 3.8000 -> 3.8920 (Z3 constraint clamp)"
+    ],
+    "analyzer_consensus_score": 0.9012,
+    "garment_style": "tailored_draped_garment",
+    "neckline_type": "v_neck_or_open_collar",
+    "fabric_material_class": "structured_coarse_denim_or_knit"
+  },
+  "checks": [
+    {
+      "check_id": "01_finite_coordinates",
+      "name": "Finite Vertex Coordinates (Zero NaN/Inf)",
+      "passed": true,
+      "measured": 38589,
+      "threshold": "100% finite float64",
+      "detail": "All vertex coordinates are finite."
+    },
+    {
+      "check_id": "02_polygon_budget",
+      "name": "Anatomical & Garment Sculpt Resolution",
+      "passed": true,
+      "measured": {
+        "vertices": 38589,
+        "faces": 73320,
+        "submeshes": [
+          "SculpturePedestal",
+          "SculptedHair",
+          "TailoredGarment",
+          "HumanBodySculpt"
+        ]
+      },
+      "threshold": "8,000..250,000 verts & >=15,000 faces",
+      "detail": "Mesh comprises 38,589 vertices and 73,320 triangles across 4 submesh(es)."
+    },
+    {
+      "check_id": "03_non_degenerate_triangles",
+      "name": "libigl Triangle Area & Non-Degeneracy",
+      "passed": true,
+      "measured": 0.0,
+      "threshold": "< 0.005 degenerate ratio",
+      "detail": "Degenerate triangle fraction: 0.000000"
+    },
+    {
+      "check_id": "04_framing_and_bounds",
+      "name": "Normalized Viewport Scale & Centering",
+      "passed": true,
+      "measured": {
+        "max_extent": 1.8,
+        "bbox_center_offset": 0.0
+      },
+      "threshold": "max_extent in [1.35, 2.25], center_offset < 0.35",
+      "detail": "Sculpture is properly centered and scaled for Three.js, SculptGL & Offline Viewer."
+    },
+    {
+      "check_id": "05_bilateral_symmetry",
+      "name": "Craniofacial Bilateral Symmetry Balance",
+      "passed": true,
+      "measured": 0.00347,
+      "threshold": "asymmetry_error < 0.08",
+      "detail": "Left/right cranial span asymmetry is 0.3472%."
+    },
+    {
+      "check_id": "06_garment_submesh_presence",
+      "name": "Tailored 3D Garment & Collar Submesh Verification",
+      "passed": true,
+      "measured": {
+        "garment_vertices": 6478,
+        "expected": true
+      },
+      "threshold": ">= 400 garment vertices when enabled",
+      "detail": "Garment submesh present with 6,478 sculpted vertices (collar + folds)."
+    },
+    {
+      "check_id": "07_garment_skin_clearance",
+      "name": "libigl Garment-Over-Skin Poke-Through Clearance",
+      "passed": true,
+      "measured": 0.00216,
+      "threshold": "penetration_fraction < 0.015",
+      "detail": "Garment-skin penetration fraction: 0.2161%."
+    },
+    {
+      "check_id": "08_surface_normals",
+      "name": "Consistent Outward Surface Normals",
+      "passed": true,
+      "measured": 73320,
+      "threshold": "100% valid unit face normals",
+      "detail": "All face normals finite and oriented."
+    },
+    {
+      "check_id": "09_z3_formal_constraints",
+      "name": "Z3 SMT Anthropometric & Identity Logic Verification",
+      "passed": true,
+      "measured": {
+        "solver": "sat",
+        "constraints": 75,
+        "consensus": 0.9012
+      },
+      "threshold": "solver == 'sat' & identity_verified == True",
+      "detail": "Z3 satisfied 75 constraints (consensus 0.9012)."
+    },
+    {
+      "check_id": "10_rendered_silhouette_qa",
+      "name": "Rendered Studio Preview Silhouette & Lighting QA",
+      "passed": true,
+      "measured": {
+        "checked": true,
+        "background_level": 54.0,
+        "foreground_occupancy": 0.3306,
+        "luminance_std": 28.73
+      },
+      "threshold": "occupancy in [0.10, 0.92] & std >= 16.0",
+      "detail": "Cycles studio render exhibits crisp foreground silhouette and shading contrast."
+    }
+  ],
+  "recommended_corrections": {},
+  "attempt": 1
+}

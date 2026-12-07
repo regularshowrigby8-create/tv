@@ -1,0 +1,105 @@
+{
+  "solver_status": "sat",
+  "z3_constraints_checked": 75,
+  "z3_adjustments_made": [
+    "chin_height_ratio: 0.1347 -> 0.1400 (Z3 constraint clamp)",
+    "shoulder_to_head_ratio: 1.8500 -> 2.0500 (Z3 constraint clamp)",
+    "skin_clearance_mm: 3.8000 -> 3.8920 (Z3 constraint clamp)"
+  ],
+  "analyzer_consensus_score": 0.9012,
+  "identity_verified": true,
+  "sculpt_mode": "bust",
+  "consensus_ratios": {
+    "face_width_to_height": 0.8437,
+    "jaw_to_cheek_ratio": 0.7719,
+    "chin_height_ratio": 0.14,
+    "forehead_height_ratio": 0.3152,
+    "nose_length_ratio": 0.3179,
+    "nose_width_ratio": 0.2635,
+    "nose_depth_projection": 0.3372,
+    "lip_fullness_ratio": 0.1379,
+    "mouth_width_ratio": 0.3235,
+    "eye_spacing_ratio": 0.4605,
+    "shoulder_to_head_ratio": 2.05,
+    "fold_displacement_mm": 3.858,
+    "skin_clearance_mm": 3.892,
+    "face_relief_mm": 0.7228
+  },
+  "morph_targets": {
+    "gender": 0.08,
+    "age": 0.3461,
+    "weight": 0.6507,
+    "muscle": 0.5,
+    "head_horiz_scale": 0.2344,
+    "forehead_height": 0.0608,
+    "forehead_slope": -0.276,
+    "brow_height": 0.2857,
+    "brow_arch": 0.1696,
+    "eye_spacing": 0.0861,
+    "eye_scale": 0.5697,
+    "eye_tilt": -0.6,
+    "nose_vert_scale": -0.0094,
+    "nose_horiz_scale": 0.1058,
+    "nose_depth_scale": 0.2174,
+    "nose_hump": -0.1432,
+    "nose_tip_angle": 0.067,
+    "upper_lip_volume": 0.0672,
+    "lower_lip_volume": 0.1377,
+    "mouth_width": -0.0627,
+    "cupids_bow": -0.1379,
+    "laugh_lines": -0.0574,
+    "chin_width": -0.1012,
+    "chin_height": -0.19,
+    "chin_prominence": 0.3199,
+    "cheekbone_prominence": 0.3102,
+    "cheek_volume": 0.3526,
+    "ear_scale": 0.42,
+    "neck_width": -0.448,
+    "shoulder_width": -0.46
+  },
+  "face_micro_relief_mm": 0.7228,
+  "hair_cap_thickness_mm": 15.662,
+  "garment_plan": {
+    "enabled": true,
+    "garment_style": "tailored_draped_garment",
+    "neckline_type": "v_neck_or_open_collar",
+    "fabric_material_class": "structured_coarse_denim_or_knit",
+    "base_skin_clearance_mm": 3.892,
+    "collar_v_depth": 0.3382,
+    "collar_opening_width": 0.4037,
+    "collar_lapel_thickness_mm": 4.8,
+    "fold_displacement_mm": 3.858,
+    "drape_frequency": 0.8023,
+    "seam_ridge_mm": 0.871,
+    "fabric_roughness": 0.8,
+    "fabric_sheen": 0.18
+  },
+  "materials": {
+    "skin_rgb": [
+      0.755,
+      0.527,
+      0.524
+    ],
+    "skin_roughness": 0.62,
+    "hair_rgb": [
+      0.124,
+      0.082,
+      0.096
+    ],
+    "lip_rgb": [
+      0.688,
+      0.386,
+      0.408
+    ],
+    "garment_primary_rgb": [
+      0.196,
+      0.127,
+      0.257
+    ],
+    "garment_secondary_rgb": [
+      0.488,
+      0.414,
+      0.529
+    ]
+  }
+}
