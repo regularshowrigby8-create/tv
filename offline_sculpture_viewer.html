@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Offline Sculpture Viewer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#151719;color:#f6eee1;font:16px system-ui}main{max-width:900px;margin:auto;padding:32px 20px}h1{margin:0}p{color:#d0c6b7}canvas{display:block;width:100%;height:min(60vh,540px);background:radial-gradient(ellipse,#37322d,#1c1d20 75%);border:1px solid #63594f;border-radius:16px;touch-action:none;cursor:grab}button{font:inherit;padding:8px 16px;border-radius:8px;border:0;background:#efd1a3;color:#211b16;cursor:pointer}
+</style>
+<main><h1>Offline Sculpture Viewer</h1><p>Bronze Knot · Drag or use the arrow keys to orbit. Scroll or use + and − to zoom.</p>
+<canvas tabindex="0" aria-label="Interactive bronze knot sculpture"></canvas><p><button id="reset">Reset view</button></p></main>
+<script>
+const c=document.querySelector('canvas'),g=c.getContext('2d'),faces=[];
+let a=.35,b=.34,z=1;
+function point(t,s){const r=1+.39*Math.cos(3*t),x=Math.cos(2*t),y=Math.sin(2*t);return [(r+.16*Math.cos(s))*x,(r+.16*Math.cos(s))*y,.39*Math.sin(3*t)+.16*Math.sin(s)]}
+const step=2*Math.PI/144,ring=2*Math.PI/16;
+for(let i=0;i<144;i++)for(let j=0;j<16;j++){const t=i*step,s=j*ring;faces.push([point(t,s),point(t+step,s),point(t+step,s+ring),point(t,s+ring)])}
+function draw(){const w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1;c.width=Math.round(w*d);c.height=Math.round(h*d);g.scale(d,d);const k=Math.min(w,h)*.25*z;
+function rotate([x,y,z]){const X=x*Math.cos(a)-z*Math.sin(a),Z=x*Math.sin(a)+z*Math.cos(a);return [X,y*Math.cos(b)-Z*Math.sin(b),y*Math.sin(b)+Z*Math.cos(b)]}
+const polygons=faces.map(f=>{const p=f.map(rotate),[A,B,C]=p,u=B.map((v,i)=>v-A[i]),v=C.map((v,i)=>v-A[i]),n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];return {p,depth:p.reduce((sum,q)=>sum+q[2],0),light:Math.max(0,(n[0]*.35-n[1]*.55+n[2]*.75)/(Math.hypot(...n)||1))}}).sort((x,y)=>x.depth-y.depth);
+for(const {p,light} of polygons){g.beginPath();p.forEach(([x,y,z],i)=>{const f=k*5/(5-z);g[i?'lineTo':'moveTo'](w/2+x*f,h/2+y*f)});g.closePath();g.fillStyle=g.strokeStyle=`hsl(32 61% ${20+49*light}%)`;g.lineWidth=.55;g.fill();g.stroke()}}
+function zoom(f){z=Math.max(.5,Math.min(2.5,z*f));draw()}
+c.onpointerdown=e=>{c.focus();c.setPointerCapture(e.pointerId);c.dataset.x=e.clientX;c.dataset.y=e.clientY};
+c.onpointermove=e=>{if(!c.hasPointerCapture(e.pointerId))return;a+=(e.clientX-c.dataset.x)*.012;b+=(e.clientY-c.dataset.y)*.012;c.dataset.x=e.clientX;c.dataset.y=e.clientY;draw()};
+c.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.001))},{passive:false});
+c.onkeydown=e=>{switch(e.key){case 'ArrowLeft':a-=.12;break;case 'ArrowRight':a+=.12;break;case 'ArrowUp':b-=.12;break;case 'ArrowDown':b+=.12;break;case '+':case '=':zoom(1.1);break;case '-':zoom(1/1.1);break;default:return}e.preventDefault();draw()};
+document.querySelector('#reset').onclick=()=>{a=.35;b=.34;z=1;draw()};new ResizeObserver(draw).observe(c);
+</script>
+</html>
