@@ -1,0 +1,26 @@
+name: Package 3D Sculpture Artifact
+
+on:
+  push:
+    branches:
+      - "arena/077e9775-tv"
+  workflow_dispatch:
+
+jobs:
+  upload-sculpture-artifact:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+
+      - name: Upload 360° 3D Sculpture Artifact Bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: 3d-portrait-sculpture-360-bundle
+          path: |
+            offline_sculpture_viewer.html
+            studio/public/models/current_sculpt.glb
+            studio/public/models/current_sculpt.obj
+            studio/public/models/current_sculpt_preview.png
+            studio/public/models/verification_report.json
+          if-no-files-found: error
