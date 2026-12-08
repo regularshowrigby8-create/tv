@@ -40,13 +40,13 @@ if [ ! -d "$VENV_DIR" ]; then
 fi
 
 mkdir -p "$STUB_DIR"
-if [ ! -f "$STUB_DIR/libGL.so.1" ]; then
+if [ ! -f "$STUB_DIR/libusb-1.0.so.0" ]; then
   "$VENV_DIR/bin/python" - "$VENV_DIR" "$STUB_DIR" << 'EOF'
 import os, re, subprocess, sys
 venv_dir, stub_dir = sys.argv[1], sys.argv[2]
 sp = os.path.join(venv_dir, "lib", "python3.11", "site-packages")
 targets = []
-for base_d in [os.path.join(sp, "bpy"), os.path.join(sp, "pymeshlab")]:
+for base_d in [os.path.join(sp, "bpy"), os.path.join(sp, "pymeshlab"), os.path.join(sp, "open3d")]:
     if os.path.isdir(base_d):
         for root, _, files in os.walk(base_d):
             for f in files:
@@ -54,7 +54,7 @@ for base_d in [os.path.join(sp, "bpy"), os.path.join(sp, "pymeshlab")]:
                     targets.append(os.path.join(root, f))
 
 syms = set()
-prefixes = ("gl", "_gl", "X", "_X", "xkb_", "Smc", "Ice", "egl", "GLX", "glu")
+prefixes = ("gl", "_gl", "X", "_X", "xkb_", "Smc", "Ice", "egl", "GLX", "glu", "OSMesa", "libusb_")
 for t in targets:
     if not os.path.exists(t):
         continue
@@ -86,7 +86,9 @@ with open(c_path, "w") as f:
 
 libs = [
     "libXrender.so.1", "libXfixes.so.3", "libXi.so.6", "libxkbcommon.so.0",
-    "libSM.so.6", "libICE.so.6", "libGL.so.1", "libOpenGL.so.0", "libGLX.so.0", "libGLU.so.1"
+    "libSM.so.6", "libICE.so.6", "libGL.so.1", "libOpenGL.so.0", "libGLX.so.0",
+    "libGLU.so.1", "libEGL.so.1", "libOSMesa.so.8", "libXinerama.so.1",
+    "libXcursor.so.1", "libXrandr.so.2", "libusb-1.0.so.0"
 ]
 for lib in libs:
     subprocess.check_call(["gcc", "-shared", "-fPIC", c_path, f"-Wl,-soname,{lib}", "-o", os.path.join(stub_dir, lib)])

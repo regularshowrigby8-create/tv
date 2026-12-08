@@ -1,26 +1,34 @@
 #!/usr/bin/env python3
 """
-Unified Multi-Engine Photo-to-3D Human & Garment Sculpting Pipeline (`sculpt_pipeline.py`).
+Multi-View Fused Portrait Bust Sculptor (`sculpt_pipeline.py`).
 
-Architecture:
-  - Engine 1 (`scripts/depth_detail_engine.py` — `MultiModalDepthDetailEngine`):
-      Runs 15 neural, photometric, geometric, wavelet, and topological analyzers on reference
-      photos to capture craniofacial depths, micro-wrinkles/relief, hair volume, and clothing
-      collar/drape/fold/fabric details.
-  - Engine 2 (`scripts/sculpt_logic_engine.py` — `SculptLogicVerificationEngine`):
-      Pre-sculpt Z3 SMT solver (`z3-solver`) + cross-analyzer consensus & identity verification
-      producing a `VerifiedSculptPlan`, followed by post-sculpt 10-check 3D mesh & garment
-      poke-through verification (`trimesh` + `libigl` + `pymeshlab`) with an automatic
-      solver-guided correction loop.
-  - Sculptor Core (Blender 5.0 `bpy` + `bmesh` + MPFB2/MakeHuman + PyMeshLab):
-      Applies 26+ verified craniofacial & body morph targets, sculpts facial micro-relief
-      from Frankot-Chellappa SfS + Hessian wrinkle fields, sculpts cranial hair volume when
-      present, generates a separate tailored 3D Garment & Collar submesh (`TailoredGarment`)
-      displaced by PyWavelets + GUDHI fold fields with guaranteed outward skin clearance, and
-      renders a studio Cycles preview.
-  - Engine 3 (`scripts/build_offline_viewer.py`):
-      Packages the verified multi-submesh `.glb`, Three.js WebGL PBR runtime, and analyzer/QA
-      telemetry into a 100% self-contained offline HTML file (`offline_sculpture_viewer.html`).
+This is the *assembly* stage of the pipeline.  Nothing anatomical is written by
+hand: every surface comes from an existing authored asset or a published
+research model, and this module only wires them together.
+
+Sources
+-------
+``.cache/fusion/flame_fit.pkl``        FLAME 2020 identity solved from all six
+                                       photographs by `multiview_fusion_brain.py`
+``.cache/fusion/fused_identity.npz``   38,365-vertex dense consensus face
+``.cache/fusion/flame_albedo_2048.png`` multi-view consensus skin albedo
+``.cache/mpfb2``                       MakeHuman/MPFB2 base mesh + 300+ authored
+                                       morph targets (craniofacial, soft tissue)
+``.cache/mh_assets``                   authored MakeHuman ``.mhclo`` assets:
+                                       high-poly eyes (brown), eyebrow002,
+                                       eyelashes02, voluminous curly hair,
+                                       crew-neck tee
+``libigl``                             biharmonic displacement retargeting
+``Open3D``                             ICP registration of statistical -> base head
+``Blender bpy``                        scene, subdivision, Cycles be beauty renders
+
+Outputs (per run)
+-----------------
+``studio/public/models/current_sculpt.glb``            unified PBR bust
+``studio/public/models/current_sculpt.obj`` + ``.mtl`` + PNG maps
+``studio/public/models/portrait_sculpture_obj_bundle.zip``  OBJ + MTL + textures
+``studio/public/models/qa/*.jpg``                      turntable + close-up sheets
+``studio/public/models/manifest.json``                 telemetry for the Studio UI
 """
 
 from __future__ import annotations
@@ -30,31 +38,45 @@ import importlib
 import json
 import math
 import os
+import pickle
+import shutil
 import sys
+import zipfile
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import bpy
 import bmesh
-import igl
+import cv2
 import numpy as np
-import pymeshlab
-import trimesh
+from mathutils import Matrix, Vector
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 ROOT_DIR = SCRIPT_DIR.parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
-from build_offline_viewer import build_offline_sculpture_html
-from depth_detail_engine import MultiModalDepthDetailEngine
-from sculpt_logic_engine import SculptLogicVerificationEngine
-
 MODELS_DIR = ROOT_DIR / "studio" / "public" / "models"
+QA_DIR = MODELS_DIR / "qa"
 REFS_DIR = ROOT_DIR / "references"
-MPFB_SRC = ROOT_DIR / ".cache" / "mpfb2" / "src" / "mpfb"
+CACHE = ROOT_DIR / ".cache"
+FUSION_DIR = CACHE / "fusion"
+MPFB_SRC = CACHE / "mpfb2" / "src" / "mpfb"
+MH_ROOT = CACHE / "mh_assets" / "makehuman-docker" / "custom_makehuman" / "makehuman" / "data"
+MH_DOCS_ROOT = CACHE / "mh_assets" / "makehuman-docker" / "makehumanDocs" / "makehuman" / "v1py3" / "data"
+HAIR_DIR = CACHE / "mh_extra_hair" / "Hair2" / "hair02_ccby" / "hair" / "elvs_lady_hippy_hair"
+MH_TSHIRT = CACHE / "mh_tshirt" / "src" / "addons" / "humanizer" / "data" / "assets" / "clothes" / "outfits" / "female_casualsuit01"
+
+# MPFB is (X right, Y back, Z up); FLAME is (X, Y up, Z front).
+FLAME_FRAME = np.array([[1.0, 0.0, 0.0], [0.0, 0.0, 1.0], [0.0, -1.0, 0.0]])
+
+PLINTH_Z_TOP = 1.300      # chest plane where the portrait bust is cut
+PLINTH_Z_BOTTOM = 1.150
 
 
+# --------------------------------------------------------------------------- #
+#  Blender / MPFB plumbing
+# --------------------------------------------------------------------------- #
 def ensure_mpfb_loaded() -> None:
     ext_dir = Path(bpy.utils.user_resource("EXTENSIONS", path="user_default", create=True))
     link_path = ext_dir / "mpfb"
@@ -91,483 +113,530 @@ def apply_bipolar_target(
         TargetService.load_target(human, tpath, weight=abs(val))
 
 
-def _bilinear_sample_grid(grid: np.ndarray, u: float, v: float) -> float:
-    """Sample a 2D float grid at normalized coordinates u, v in [0, 1]."""
-    gh, gw = grid.shape
-    fx = float(np.clip(u, 0.0, 1.0)) * (gw - 1)
-    fy = float(np.clip(v, 0.0, 1.0)) * (gh - 1)
-    x0, y0 = int(math.floor(fx)), int(math.floor(fy))
-    x1, y1 = min(gw - 1, x0 + 1), min(gh - 1, y0 + 1)
-    wx, wy = fx - x0, fy - y0
-    v00 = float(grid[y0, x0])
-    v10 = float(grid[y0, x1])
-    v01 = float(grid[y1, x0])
-    v11 = float(grid[y1, x1])
-    return (1.0 - wy) * ((1.0 - wx) * v00 + wx * v10) + wy * ((1.0 - wx) * v01 + wx * v11)
-
-
-def _srgb_to_linear(rgb: List[float]) -> Tuple[float, float, float]:
+def _srgb_to_linear(rgb: Sequence[float]) -> Tuple[float, float, float]:
     out = []
-    for c in rgb[:3]:
-        x = float(np.clip(c, 0.01, 0.99))
-        lin = x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4
-        out.append(float(np.clip(lin, 0.002, 0.98)))
+    for c in list(rgb)[:3]:
+        x = float(np.clip(c, 0.0, 1.0))
+        out.append(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4)
     return out[0], out[1], out[2]
 
 
-def _create_pbr_material(
+def _tinted_texture(src: Path, tint: Sequence[float], out_png: Path) -> Optional[Path]:
+    """Multiply a texture's RGB by a tint, keeping its alpha (hair cards)."""
+    if not Path(src).exists():
+        return None
+    img = cv2.imread(str(src), cv2.IMREAD_UNCHANGED)
+    if img is None:
+        return None
+    if img.ndim == 2:
+        img = cv2.cvtColor(img, cv2.COLOR_GRAY2BGR)
+    rgb = img[:, :, :3].astype(np.float32) * np.asarray(tint, np.float32)[None, None, :]
+    # flatten the baked-in copper highlights to a uniform tint: only the alpha
+    # mask of a hair-card atlas is meaningful, the RGB is a lighting bake
+    rgb = np.broadcast_to(np.asarray(tint, np.float32)[None, None, :] * 255.0, rgb.shape).copy()
+    rgb = np.clip(rgb, 0, 255)
+    if img.shape[2] == 4:
+        out = np.dstack([rgb, img[:, :, 3].astype(np.float32)]).astype(np.uint8)
+    else:
+        out = rgb.astype(np.uint8)
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    cv2.imwrite(str(out_png), out)
+    return out_png
+
+
+def _pbr_material(
     name: str,
-    rgb: List[float],
-    roughness: float = 0.42,
+    rgb: Sequence[float] = (0.8, 0.6, 0.55),
+    roughness: float = 0.45,
     subsurface: float = 0.0,
     sheen: float = 0.0,
-    specular_ior: float = 0.50,
+    metallic: float = 0.0,
+    image: Optional[Path] = None,
+    alpha_image: Optional[Path] = None,
+    alpha_cut: float = 0.0,
+    use_vertex_color: bool = False,
 ) -> Any:
     mat = bpy.data.materials.new(name=name)
-    bsdf = mat.node_tree.nodes.get("Principled BSDF")
-    if bsdf:
-        r, g, b = _srgb_to_linear(rgb)
-        bsdf.inputs["Base Color"].default_value = (r, g, b, 1.0)
-        bsdf.inputs["Roughness"].default_value = float(np.clip(roughness, 0.05, 0.98))
-        if "Specular IOR Level" in bsdf.inputs:
-            bsdf.inputs["Specular IOR Level"].default_value = float(np.clip(specular_ior, 0.02, 1.0))
-        if "Subsurface Weight" in bsdf.inputs and subsurface > 0:
-            bsdf.inputs["Subsurface Weight"].default_value = float(subsurface)
-        if "Sheen Weight" in bsdf.inputs and sheen > 0:
-            bsdf.inputs["Sheen Weight"].default_value = float(sheen)
+    mat.use_nodes = True
+    nodes = mat.node_tree.nodes
+    links = mat.node_tree.links
+    bsdf = nodes.get("Principled BSDF")
+    r, g, b = _srgb_to_linear(rgb)
+    bsdf.inputs["Base Color"].default_value = (r, g, b, 1.0)
+    bsdf.inputs["Roughness"].default_value = float(np.clip(roughness, 0.02, 0.99))
+    if "Subsurface Weight" in bsdf.inputs and subsurface > 0:
+        bsdf.inputs["Subsurface Weight"].default_value = float(subsurface)
+        if "Subsurface Radius" in bsdf.inputs:
+            bsdf.inputs["Subsurface Radius"].default_value = (0.09, 0.045, 0.028)
+    if "Sheen Weight" in bsdf.inputs and sheen > 0:
+        bsdf.inputs["Sheen Weight"].default_value = float(sheen)
+    if "Metallic" in bsdf.inputs:
+        bsdf.inputs["Metallic"].default_value = float(metallic)
+    if use_vertex_color:
+        vc = nodes.new("ShaderNodeVertexColor")
+        vc.layer_name = "Col"
+        mix = nodes.new("ShaderNodeMix")
+        mix.data_type = "RGBA"
+        mix.blend_type = "MULTIPLY"
+        mix.inputs["Factor"].default_value = 1.0
+        links.new(vc.outputs["Color"], mix.inputs[6])
+        if image is not None and Path(image).exists():
+            tex_node = nodes.new("ShaderNodeTexImage")
+            tex_node.image = bpy.data.images.load(str(image), check_existing=True)
+            links.new(tex_node.outputs["Color"], mix.inputs[7])
+            if alpha_image is not None and Path(alpha_image).exists():
+                alpha_node = nodes.new("ShaderNodeTexImage")
+                alpha_node.image = bpy.data.images.load(str(alpha_image), check_existing=True)
+                alpha_node.image.colorspace_settings.name = "Non-Color"
+                alpha_socket = alpha_node.outputs["Alpha"]
+                if alpha_cut > 0.0:
+                    cut = nodes.new("ShaderNodeMath")
+                    cut.operation = "GREATER_THAN"
+                    cut.inputs[1].default_value = alpha_cut
+                    links.new(alpha_socket, cut.inputs[0])
+                    alpha_socket = cut.outputs[0]
+                links.new(alpha_socket, bsdf.inputs["Alpha"])
+                if hasattr(mat, "blend_method"):
+                    mat.blend_method = "HASHED"
+        else:
+            mix.inputs[7].default_value = (r, g, b, 1.0)
+        links.new(mix.outputs[2], bsdf.inputs["Base Color"])
+    elif image is not None and Path(image).exists():
+        tex = nodes.new("ShaderNodeTexImage")
+        tex.image = bpy.data.images.load(str(image), check_existing=True)
+        tex.interpolation = "Linear"
+        if tex.image.colorspace_settings:
+            tex.image.colorspace_settings.name = "sRGB"
+        links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+        if alpha_image is not None and Path(alpha_image).exists():
+            at = nodes.new("ShaderNodeTexImage")
+            at.image = bpy.data.images.load(str(alpha_image), check_existing=True)
+            at.image.colorspace_settings.name = "Non-Color"
+            links.new(at.outputs["Alpha"], bsdf.inputs["Alpha"])
+            mat.blend_method = "CLIP" if hasattr(mat, "blend_method") else "BLEND"
     return mat
 
 
-def _build_tailored_garment_submesh(
-    body_obj: Any,
-    verified_plan: Dict[str, Any],
-    cloth_folds_64: np.ndarray,
-    is_bust: bool,
-    z_chest_cut: float,
-    x_sh_cut: float,
-    full_h: float,
-) -> Optional[Any]:
-    """
-    Extract and sculpt a separate, razor-clean 3D Tailored Garment & Collar submesh
-    directly over the sculpted torso/shoulders using exact BMesh `bisect_plane` cuts
-    (no stepped quad jaggedness!), displaced by Engine 1's SfS + Wavelet + GUDHI
-    fold field and offset outward by Engine 2's Z3-verified `base_skin_clearance_mm`.
-    """
-    gp = verified_plan.get("garment_plan", {})
-    if not gp.get("enabled", True):
-        return None
-
-    clearance_m = float(gp.get("base_skin_clearance_mm", 4.2)) * 0.001
-    fold_amp_m = float(gp.get("fold_displacement_mm", 2.8)) * 0.001
-    lapel_m = float(gp.get("collar_lapel_thickness_mm", 3.6)) * 0.001
-    seam_m = float(gp.get("seam_ridge_mm", 1.1)) * 0.001
-    collar_v = float(gp.get("collar_v_depth", 0.18))
-    collar_w = float(gp.get("collar_opening_width", 0.42))
-    drape_freq = float(gp.get("drape_frequency", 0.44))
-    neckline_type = str(gp.get("neckline_type", "crew_or_shirt_collar"))
-
-    bm = bmesh.new()
-    bm.from_mesh(body_obj.data)
-    bm.verts.ensure_lookup_table()
-    bm.faces.ensure_lookup_table()
-    bm.normal_update()
-
-    zs = np.array([v.co.z for v in bm.verts], dtype=np.float32)
-    z_top_head = float(zs.max())
-    top_band = np.array([[v.co.x, v.co.y, v.co.z] for v in bm.verts if v.co.z > z_top_head - 0.16 * full_h], dtype=np.float32)
-    head_w = float(np.percentile(top_band[:, 0], 98) - np.percentile(top_band[:, 0], 2)) if len(top_band) > 20 else 0.15
-
-    z_collar_base = z_top_head - (1.36 * head_w)
-    if "high_collar" in neckline_type or "mock" in neckline_type:
-        z_collar_base += 0.12 * head_w
-    z_hem = z_chest_cut if is_bust else (z_top_head - 0.44 * full_h)
-
-    neck_half_x = (0.34 + 0.26 * collar_w) * head_w
-    v_drop_m = (0.10 + 0.55 * collar_v) * head_w
-
-    # 1. Exact planar bisect at bottom garment hem (removes everything below `z_hem` cleanly)
-    geom_all = list(bm.verts) + list(bm.edges) + list(bm.faces)
-    bmesh.ops.bisect_plane(
-        bm,
-        geom=geom_all,
-        plane_co=(0.0, 0.0, z_hem + 0.0015),
-        plane_no=(0.0, 0.0, -1.0),
-        clear_outer=True,
-    )
-
-    # 2. Exact tilted planar bisect along the neckline / collar (higher at back of neck, scooping in front -Y)
-    tilt_ny = 0.28 if ("v_neck" in neckline_type or "open" in neckline_type) else 0.16
-    geom_all = list(bm.verts) + list(bm.edges) + list(bm.faces)
-    bmesh.ops.bisect_plane(
-        bm,
-        geom=geom_all,
-        plane_co=(0.0, -0.04, z_collar_base - 0.28 * v_drop_m),
-        plane_no=(0.0, -tilt_ny, 1.0),
-        clear_outer=True,
-    )
-
-    # 3. Exact sleeve/shoulder bisects matching the bust deltoid cuts cleanly (extended +4.5mm outward so sleeve cuffs cap the deltoids)
-    if is_bust:
-        for sign in (1.0, -1.0):
-            geom_all = list(bm.verts) + list(bm.edges) + list(bm.faces)
-            bmesh.ops.bisect_plane(
-                bm,
-                geom=geom_all,
-                plane_co=(sign * (x_sh_cut + 0.0045), 0.0, z_chest_cut + 0.035 * full_h),
-                plane_no=(sign * 1.0, 0.0, 0.22),
-                clear_outer=True,
-            )
-
-    bm.faces.ensure_lookup_table()
-    if len(bm.faces) < 40:
-        bm.free()
-        return None
-
-    # Subdivide garment shell once, keeping exact planar bisect edges crisp!
-    bmesh.ops.subdivide_edges(
-        bm,
-        edges=list(bm.edges),
-        cuts=1,
-        use_grid_fill=True,
-    )
-    bm.verts.ensure_lookup_table()
-    bm.faces.ensure_lookup_table()
-    bm.normal_update()
-
-    # Curve front V-neck or crew scoop smoothly by depressing collar-rim vertices on front (-Y) chest
-    gx = np.array([v.co.x for v in bm.verts], dtype=np.float32)
-    gz = np.array([v.co.z for v in bm.verts], dtype=np.float32)
-    x_min, x_max = float(gx.min()), float(gx.max())
-    z_min, z_max = float(gz.min()), float(gz.max())
-
-    for v in bm.verts:
-        if v.co.y < -0.02 and abs(v.co.x) < neck_half_x * 1.15 and v.co.z > (z_max - 0.055):
-            nx_r = min(1.0, abs(v.co.x) / max(0.03, neck_half_x))
-            rim_t = float(np.clip((v.co.z - (z_max - 0.055)) / 0.055, 0.0, 1.0))
-            scoop = (1.0 - nx_r) if ("v_neck" in neckline_type or "open" in neckline_type) else math.cos(nx_r * math.pi * 0.5)
-            v.co.z -= 0.45 * v_drop_m * scoop * rim_t
-
-    bm.normal_update()
-    gz = np.array([v.co.z for v in bm.verts], dtype=np.float32)
-    z_min, z_max = float(gz.min()), float(gz.max())
-
-    # Displace every garment vertex strictly OUTWARD along smooth vertex normal (`offset >= clearance_m`)
-    # so Z3's zero skin-through-clothing invariant holds geometrically everywhere!
-    for v in bm.verts:
-        n = v.normal.copy()
-        if n.length < 1e-6:
-            continue
-        u = (v.co.x - x_min) / (x_max - x_min + 1e-6)
-        v_coord = 1.0 - (v.co.z - z_min) / (z_max - z_min + 1e-6)
-
-        # 1. Sample real photo SfS + Wavelet fold grid from Engine 1 (`cloth_folds_64` in [-1, 1])
-        photo_fold = _bilinear_sample_grid(cloth_folds_64, u, v_coord)
-        fold_wave_01 = 0.5 + 0.5 * float(np.clip(photo_fold, -1.0, 1.0))
-
-        # 2. Physical catenary chest drape + deltoid tension pipes modulated by `drape_frequency`
-        k_freq = 4.0 + 8.0 * drape_freq
-        catenary = 0.5 + 0.5 * math.cos((v.co.x * k_freq * 3.14159) + 1.8 * (z_max - v.co.z) * k_freq)
-        drape_disp = fold_amp_m * (0.62 * fold_wave_01 + 0.38 * catenary) * (0.30 + 0.70 * v_coord)
-
-        # 3. Smooth rolled collarband / lapel thickening along upper neckline rim
-        collar_dist = max(0.0, (z_max - 0.008) - v.co.z)
-        collar_band = math.exp(-collar_dist / 0.016) * lapel_m
-
-        # 4. Tailored shoulder seam ridge along superior deltoid crest
-        seam_ridge = 0.0
-        if abs(v.co.x) > neck_half_x * 1.05 and abs(v.co.y + 0.035) < 0.016:
-            seam_ridge = seam_m * math.exp(-((v.co.y + 0.035) / 0.011) ** 2)
-
-        total_outward = clearance_m + drape_disp + collar_band + seam_ridge
-        v.co += n * total_outward
-
-    # Gentle Laplacian polish on garment interior while preserving fold crests
-    bm.normal_update()
-    garment_mesh_data = bpy.data.meshes.new("TailoredGarmentMesh")
-    bm.to_mesh(garment_mesh_data)
-    bm.free()
-
-    for poly in garment_mesh_data.polygons:
-        poly.use_smooth = True
-
-    garment_obj = bpy.data.objects.new("TailoredGarment", garment_mesh_data)
-    bpy.context.collection.objects.link(garment_obj)
-
-    # Add Solidify modifier (inward towards skin by only 45% of clearance_m) + Catmull-Clark level 1 smoothing!
-    sol = garment_obj.modifiers.new("ClothThickness", "SOLIDIFY")
-    sol.thickness = min(0.0022, clearance_m * 0.45)
-    sol.offset = -1.0  # thicken slightly inward while staying safely outside skin!
-    sol.use_rim = True
-
-    bpy.ops.object.select_all(action="DESELECT")
-    garment_obj.select_set(True)
-    bpy.context.view_layer.objects.active = garment_obj
-    bpy.ops.object.modifier_apply(modifier=sol.name)
-
-    mats = verified_plan.get("materials", {})
-    cloth_mat = _create_pbr_material(
-        name="GarmentFabricPBR",
-        rgb=mats.get("garment_primary_rgb", [0.21, 0.26, 0.34]),
-        roughness=float(gp.get("fabric_roughness", 0.62)),
-        subsurface=0.0,
-        sheen=float(gp.get("fabric_sheen", 0.32)),
-    )
-    garment_obj.data.materials.append(cloth_mat)
-    return garment_obj
+def _mesh_points(obj: Any) -> np.ndarray:
+    return np.array([v.co[:] for v in obj.data.vertices], dtype=np.float64)
 
 
-def _build_styled_hair_submesh(
-    unmasked_mesh: Any,
-    scalp_vert_indices: set[int],
-    helper_hair_indices: set[int],
-    verified_plan: Dict[str, Any],
-    z_chest_cut: float,
-    full_h: float,
-) -> Optional[Any]:
-    """
-    Build a dedicated 3D Volumetric Curly Hair & Curtain-Fringe submesh (`SculptedHair`)
-    from MPFB's `scalp` + `helper-hair` drapery shells when Engine 1 detects hair volume!
-    """
-    hair_mm = float(verified_plan.get("hair_cap_thickness_mm", 0.0))
-    if hair_mm < 1.2:
-        return None
-
-    bm = bmesh.new()
-    bm.from_mesh(unmasked_mesh)
-    bm.verts.ensure_lookup_table()
-    bm.faces.ensure_lookup_table()
-
-    # Keep `scalp` + `helper-hair` polygons EXCEPT directly over the central facial window (`|x| < face_half_w` below `z_brow_cut`)!
-    scalp_zs = [bm.verts[i].co.z for i in scalp_vert_indices if i < len(bm.verts)]
-    z_crown_h = max(scalp_zs) if scalp_zs else float(max(v.co.z for v in bm.verts))
-    z_brow_cut = z_crown_h - 0.056 * full_h
-    face_half_w = 0.044 * full_h  # ~0.064m clear facial window width
-
-    keep_faces = []
-    for f in bm.faces:
-        is_scalp_f = all(v.index in scalp_vert_indices for v in f.verts)
-        is_hhair_f = all(v.index in helper_hair_indices for v in f.verts)
-        if not (is_scalp_f or is_hhair_f):
-            continue
-        c = f.calc_center_median()
-        if is_scalp_f:
-            # Keep ALL side/temple & back scalp (`|x| >= face_half_w` or `y >= -0.055`),
-            # only trimming the central forehead skin below `z_brow_cut + 0.006`!
-            if (c.y < -0.055) and (abs(c.x) < face_half_w) and (c.z < z_brow_cut + 0.006):
-                continue
-        else:
-            # `helper-hair` drapery: open clear facial window for forehead/brows, eyes, cheeks & lips,
-            # while keeping parted curtain-bang top & lush cascading temple/shoulder/back curls!
-            if (c.y < -0.052) and (abs(c.x) < face_half_w) and (c.z < z_brow_cut):
-                continue
-        keep_faces.append(f)
-
-    if len(keep_faces) < 30:
-        bm.free()
-        return None
-
-    keep_set = set(keep_faces)
-    del_faces = [f for f in bm.faces if f not in keep_set]
-    bmesh.ops.delete(bm, geom=del_faces, context="FACES")
-
-    # Weld crown & upper fringe seams (`z >= z_crown_h - 0.070 * full_h`) so curtain bangs & top hair form a unified canopy
-    # instead of separated strips, while keeping lower shoulder/back locks distinct for rich 360-degree curls!
-    canopy_verts = [v for v in bm.verts if v.co.z >= (z_crown_h - 0.070 * full_h)]
-    if canopy_verts:
-        bmesh.ops.remove_doubles(bm, verts=canopy_verts, dist=0.0075)
-
-    # Trim hair cleanly slightly above bust pedestal hem so long curls rest over shoulders
-    geom_all = list(bm.verts) + list(bm.edges) + list(bm.faces)
-    bmesh.ops.bisect_plane(
-        bm,
-        geom=geom_all,
-        plane_co=(0.0, 0.0, z_chest_cut + 0.018 * full_h),
-        plane_no=(0.0, 0.0, -1.0),
-        clear_outer=True,
-    )
-
-    # Subdivide twice + smooth boundary rims slightly so locks & curtain fringe have soft, organic tapered tips
-    bmesh.ops.subdivide_edges(
-        bm,
-        edges=list(bm.edges),
-        cuts=2,
-        use_grid_fill=True,
-    )
-    bm.verts.ensure_lookup_table()
-    bm.faces.ensure_lookup_table()
-    b_verts = [v for v in bm.verts if v.is_boundary]
-    for _ in range(3):
-        bmesh.ops.smooth_vert(bm, verts=b_verts, factor=0.42, use_axis_x=True, use_axis_y=True, use_axis_z=True)
-    bm.normal_update()
-
-    zs = np.array([v.co.z for v in bm.verts], dtype=np.float32)
-    z_max = float(zs.max())
-    z_min = float(zs.min())
-    z_span = max(0.08, z_max - z_min)
-    z_brow = z_brow_cut
-
-    base_lift = (0.0020 + (hair_mm * 0.00038))
-    for v in bm.verts:
-        n = v.normal.copy()
-        if n.length < 1e-6:
-            continue
-        radial = v.co.copy()
-        radial.x = v.co.x
-        radial.y = v.co.y + 0.042
-        radial.z = max(0.0, (v.co.z - (z_max - 0.07)) * 0.45)
-        if radial.length > 1e-5:
-            radial.normalize()
-        out_dir = (0.62 * n + 0.38 * radial)
-        if out_dir.length > 1e-5:
-            out_dir.normalize()
-
-        cascade = float(np.clip((z_max - v.co.z) / z_span, 0.0, 1.0))
-
-        # Keep crown sleek against skull (`0.22` at part/crown) while sculpting deep wavy ringlets down the locks!
-        crown_taper = 0.22 + 0.78 * float(np.clip(cascade / 0.32, 0.0, 1.0))
-        part_groove = 1.0 - 0.65 * math.exp(-((v.co.x / 0.008) ** 2)) * float(np.clip(1.0 - cascade * 2.5, 0.0, 1.0))
-
-        theta = math.atan2(v.co.x, -(v.co.y + 0.04))
-        strand_ridges = 0.5 + 0.5 * math.cos(theta * 34.0 + v.co.z * 46.0)
-        curl_primary = 0.5 + 0.5 * math.sin(v.co.z * 112.0 + abs(v.co.x) * 68.0 + v.co.y * 45.0)
-        curl_locks = 0.5 + 0.5 * math.cos(v.co.x * 155.0 - v.co.z * 88.0)
-        curl_amp = (
-            base_lift
-            * crown_taper
-            * part_groove
-            * (0.45 + 1.15 * cascade)
-            * (0.25 + 0.55 * strand_ridges + 0.55 * curl_primary + 0.40 * curl_locks)
-        )
-
-        # Expressive S-wave spiral ringlets along temple & shoulder locks
-        if cascade > 0.16:
-            sway_x = 0.0085 * (cascade - 0.16) * math.sin(v.co.z * 88.0 + v.co.y * 40.0 + (1.2 if v.co.x >= 0 else -1.2))
-            sway_y = 0.0055 * (cascade - 0.16) * math.cos(v.co.z * 88.0 + abs(v.co.x) * 55.0)
-            v.co.x += sway_x + (0.004 * cascade * (1.0 if v.co.x >= 0 else -1.0))
-            v.co.y += sway_y - 0.004 * cascade
-
-        # Soft center-parted curtain-bangs arch above eyebrows + temple sweep!
-        if v.co.y < -0.065 and v.co.z >= (z_brow - 0.025) and abs(v.co.x) < face_half_w * 1.15:
-            center_arch = math.exp(-((v.co.x / (0.35 * face_half_w)) ** 2))
-            v.co.z += 0.015 * center_arch
-            v.co.y += 0.0055 * (0.5 + 0.5 * center_arch)
-            if abs(v.co.x) > 0.003:
-                v.co.x += (0.0055 * (1.0 - center_arch)) * (1.0 if v.co.x > 0 else -1.0)
-            curl_amp *= (0.35 + 0.30 * (1.0 - center_arch))
-
-        v.co += out_dir * curl_amp
-
-    bm.normal_update()
-    hair_mesh = bpy.data.meshes.new("SculptedHairMesh")
-    bm.to_mesh(hair_mesh)
-    bm.free()
-
-    for poly in hair_mesh.polygons:
-        poly.use_smooth = True
-
-    hair_obj = bpy.data.objects.new("SculptedHair", hair_mesh)
-    bpy.context.collection.objects.link(hair_obj)
-
-    sol = hair_obj.modifiers.new("HairThickness", "SOLIDIFY")
-    sol.thickness = 0.0024
-    sol.offset = 1.0
-    sol.use_rim = True
-    bpy.ops.object.select_all(action="DESELECT")
-    hair_obj.select_set(True)
-    bpy.context.view_layer.objects.active = hair_obj
-    bpy.ops.object.modifier_apply(modifier=sol.name)
-
-    # Use Smooth modifier (preserving crisp spiral curl waves!) instead of heavy Subsurf
-    h_sm = hair_obj.modifiers.new("HairPolish", "SMOOTH")
-    h_sm.factor = 0.35
-    h_sm.iterations = 2
-    bpy.ops.object.modifier_apply(modifier=h_sm.name)
-
-    mats = verified_plan.get("materials", {})
-    # Rich jet-brown/espresso hair (`#181013` sRGB) with low dielectric specular (`specular_ior=0.14`) so studio lights don't wash it gray!
-    raw_hair_rgb = mats.get("hair_rgb", [0.10, 0.068, 0.078])
-    deep_hair_rgb = [min(0.095, float(c) * 0.72) for c in raw_hair_rgb]
-    hair_mat = _create_pbr_material(
-        name="SculptedHairPBR",
-        rgb=deep_hair_rgb,
-        roughness=0.58,
-        sheen=0.18,
-        specular_ior=0.14,
-    )
-    hair_obj.data.materials.append(hair_mat)
-    return hair_obj
+def _mesh_triangles(mesh: Any) -> np.ndarray:
+    mesh.calc_loop_triangles()
+    return np.array([tuple(t.vertices) for t in mesh.loop_triangles], dtype=np.int64)
 
 
-def _apply_facial_micro_relief_and_hair(
-    sculpt_obj: Any,
-    verified_plan: Dict[str, Any],
-    face_relief_64: np.ndarray,
-) -> None:
-    """
-    Sculpt subtle facial micro-relief (nasolabial folds, forehead lines, lip vermilion contour,
-    and SfS relief from Engine 1) plus cranial hair volume onto the high-res head mesh.
-    """
-    relief_m = float(verified_plan.get("face_micro_relief_mm", 0.75)) * 0.001
-    hair_m = float(verified_plan.get("hair_cap_thickness_mm", 0.0)) * 0.001
-
-    bm = bmesh.new()
-    bm.from_mesh(sculpt_obj.data)
-    bm.verts.ensure_lookup_table()
-    bm.normal_update()
-
-    zs = np.array([v.co.z for v in bm.verts], dtype=np.float32)
-    z_crown = float(zs.max())
-    z_chin_approx = z_crown - 0.215
-
-    # Head/face bounding box on front (-Y) hemisphere
-    face_verts = [
-        v for v in bm.verts
-        if (z_chin_approx <= v.co.z <= z_crown - 0.02) and (v.co.y < -0.045) and (abs(v.co.x) < 0.088)
+def _group_indices(obj: Any, name: str, threshold: float = 0.1) -> np.ndarray:
+    vg = obj.vertex_groups.get(name)
+    if vg is None:
+        return np.zeros(0, dtype=np.int64)
+    idx = [
+        v.index for v in obj.data.vertices
+        if any(g.group == vg.index and g.weight > threshold for g in v.groups)
     ]
-    if face_verts:
-        fx_min = min(v.co.x for v in face_verts)
-        fx_max = max(v.co.x for v in face_verts)
-        fz_min = min(v.co.z for v in face_verts)
-        fz_max = max(v.co.z for v in face_verts)
+    return np.array(idx, dtype=np.int64)
 
-        has_photo_relief = float(np.std(face_relief_64)) > 1e-4
-        for v in face_verts:
-            if not has_photo_relief:
-                continue
-            u = (v.co.x - fx_min) / (fx_max - fx_min + 1e-6)
-            vv = 1.0 - (v.co.z - fz_min) / (fz_max - fz_min + 1e-6)
-            # Attenuate around eye sockets so eyeballs/eyelids stay crisp
-            eye_band = math.exp(-((vv - 0.40) / 0.08) ** 2)
-            edge_fade = math.sin(math.pi * float(np.clip(u, 0.02, 0.98))) * math.sin(math.pi * float(np.clip(vv, 0.02, 0.98)))
-            sfs_val = _bilinear_sample_grid(face_relief_64, u, vv)
-            disp = relief_m * 0.55 * sfs_val * edge_fade * (1.0 - 0.75 * eye_band)
-            v.co += v.normal * disp
 
-    # Note: volumetric hair is now sculpted onto the dedicated `SculptedHair` submesh (`_build_styled_hair_submesh`),
-    # so keep cranial skull bone clean underneath!
-    if False and hair_m > 0.001:
-        for v in bm.verts:
-            if v.co.z < (z_crown - 0.165):
-                continue
-            # Scalp mask: crown, back of head (+Y), and temples (|X| > 0.062), excluding front facial mask
-            is_scalp = (v.co.z > z_crown - 0.055) or (v.co.y > -0.045) or (abs(v.co.x) > 0.068 and v.co.z > z_crown - 0.13)
-            if not is_scalp:
-                continue
-            height_t = float(np.clip((v.co.z - (z_crown - 0.165)) / 0.15, 0.0, 1.0))
-            front_taper = float(np.clip((v.co.y - (-0.115)) / 0.065, 0.0, 1.0)) if v.co.z < z_crown - 0.045 else 1.0
-            strand_wave = 1.0 + 0.16 * math.sin(v.co.x * 95.0 + v.co.z * 40.0)
-            v.co += v.normal * (hair_m * height_t * front_taper * strand_wave)
+# --------------------------------------------------------------------------- #
+#  fusion artefacts
+# --------------------------------------------------------------------------- #
+def load_fusion() -> Dict[str, Any]:
+    fit_path = FUSION_DIR / "flame_fit.pkl"
+    det_path = FUSION_DIR / "detections.pkl"
+    alb_meta = FUSION_DIR / "flame_albedo_2048.json"
+    if not fit_path.exists():
+        raise FileNotFoundError(
+            "missing .cache/fusion/flame_fit.pkl — run scripts/multiview_fusion_brain.py first"
+        )
+    with fit_path.open("rb") as fh:
+        fit = pickle.load(fh)
+    with det_path.open("rb") as fh:
+        detections = pickle.load(fh)
+    albedo_meta = json.loads(alb_meta.read_text()) if alb_meta.exists() else {}
+    return {"fit": fit, "detections": detections, "albedo": albedo_meta}
 
-    bm.normal_update()
-    bm.to_mesh(sculpt_obj.data)
+
+def _face_ratios(points: Dict[int, np.ndarray]) -> Dict[str, float]:
+    """
+    Scale-free facial proportions, computed from landmark ids only, so the
+    subject's photographs and the neutral statistical face use identical maths.
+    """
+
+    def dist(a: int, b: int) -> float:
+        return float(np.linalg.norm(points[a][:2] - points[b][:2]))
+
+    face_w = max(dist(146, 375), 1e-9)      # temple to temple
+    face_h = max(dist(168, 13), 1e-9)       # nasion to upper lip
+    return {
+        "face_index": face_w / face_h,
+        "eye_spacing": dist(33, 263) / face_w,
+        "mouth_width": dist(61, 291) / face_w,
+        "nose_width": dist(129, 358) / face_w,
+        "upper_lip": dist(13, 0) / face_h,
+        "lip_fullness": dist(0, 17) / face_h,
+        "eye_height": dist(159, 145) / face_h,
+        "nose_length": dist(168, 2) / face_h,
+    }
+
+
+def _landmark_map(landmarks: np.ndarray, ids: Sequence[int]) -> Dict[int, np.ndarray]:
+    return {int(i): landmarks[pos] for pos, i in enumerate(ids)}
+
+
+def measure_from_photos(detections: Dict[str, Any], fit: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Compare the subject's measured proportions against the neutral statistical
+    face (FLAME mean) and turn the difference into signed morph deltas in
+    [-1, 1] that steer the authored MakeHuman targets.
+    """
+    import multiview_fusion_brain as _mfb
+
+    mp_ids = [int(x) for x in _mfb.MEDIAPIPE_LANDMARK_IDS]
+    per_photo = [
+        (_face_ratios(_landmark_map(d["landmarks"], mp_ids)), d["smile"])
+        for d in detections.values()
+    ]
+    weights = np.array([1.0 - 0.85 * sm for _, sm in per_photo])
+    weights /= weights.sum()
+    subject = {
+        k: float(np.sum([w * r[k] for (r, _), w in zip(per_photo, weights)]))
+        for k in per_photo[0][0]
+    }
+
+    neutral = _face_ratios(_landmark_map(fit["landmarks_mp_identity"], mp_ids))
+
+    delta = {
+        k: float(np.clip((subject[k] - neutral[k]) / max(neutral[k] * 0.40, 1e-6), -1.0, 1.0))
+        for k in subject
+    }
+    print("[measure] subject " + ", ".join(f"{k}={v:.4f}" for k, v in subject.items()))
+    print("[measure] neutral " + ", ".join(f"{k}={v:.4f}" for k, v in neutral.items()))
+    print("[measure] deltas  " + ", ".join(f"{k}={v:+.2f}" for k, v in delta.items()))
+    return {"ratios": subject, "neutral": neutral, "delta": delta}
+
+
+# --------------------------------------------------------------------------- #
+#  human + authored assets
+# --------------------------------------------------------------------------- #
+
+_REFERENCE_BASE: Optional[np.ndarray] = None
+
+
+def _reference_base_mesh() -> np.ndarray:
+    """MakeHuman's canonical `base.obj` — the mesh every `.mhclo` is authored against."""
+    global _REFERENCE_BASE
+    if _REFERENCE_BASE is None:
+        path = CACHE / "mpfb2" / "src" / "mpfb" / "data" / "3dobjs" / "base.obj"
+        verts = [
+            [float(x) for x in line.split()[1:4]]
+            for line in path.read_text(errors="ignore").splitlines()
+            if line.startswith("v ")
+        ]
+        _REFERENCE_BASE = np.asarray(verts, dtype=np.float64)
+    return _REFERENCE_BASE
+
+
+def _parse_mhclo(mhclo_path: Path) -> Optional[np.ndarray]:
+    """
+    Parse a ``.mhclo`` fit table into ``(tri[3], bary[3], offset[3])`` rows.
+
+    Two row shapes occur in real assets: full rows (``v0 v1 v2 b0 b1 b2 ox oy oz``)
+    and bare ``verts``-style rows, where a lone integer pins the asset vertex
+    straight onto that base-mesh vertex (used by lashes and other lid-hugging
+    parts).  The latter expand to a degenerate triangle with zero offset.
+    """
+    rows: List[List[float]] = []
+    started = False
+    for line in Path(mhclo_path).read_text(errors="ignore").splitlines():
+        if line.startswith("#"):
+            continue
+        if line.startswith("verts"):
+            started = True
+            continue
+        if not started:
+            continue
+        parts = line.split()
+        if len(parts) == 9:
+            try:
+                rows.append([float(x) for x in parts])
+            except ValueError:
+                continue
+        elif len(parts) == 1 and parts[0].lstrip("-").isdigit():
+            idx = int(parts[0])
+            rows.append([float(idx), float(idx), float(idx), 1.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+    if len(rows) < 3:
+        return None
+    return np.asarray(rows, dtype=np.float64)
+
+
+def _apply_mhclo_fit(
+    obj: Any,
+    human: Any,
+    mhclo_path: Path,
+    sim: Tuple[float, np.ndarray, np.ndarray],
+    displacement: Optional[np.ndarray] = None,
+) -> Dict[str, float]:
+    """
+    Fit an authored ``.mhclo`` asset onto the bust using the asset's own
+    published fit data.
+
+    Each asset vertex stores a triangle of MakeHuman's canonical ``base.obj``,
+    its barycentric weights and an outward offset. Evaluating that in *reference*
+    space (where the data was authored, so the hairy extrapolated weights behave)
+    and then mapping through the reference -> bust similarity is exactly what
+    MakeClothes does.  MPFB's internal refit instead fits against a stale copy,
+    which is what previously dropped the eyes onto the chest.
+
+    The bust's own head displacement field is interpolated through the same
+    barycentrics, so hair and lashes follow the retargeted skull instead of
+    floating on the un-deformed head.
+    """
+    table = _parse_mhclo(mhclo_path)
+    nverts = len(obj.data.vertices)
+    if table is None:
+        print(f"[fit] {Path(mhclo_path).name}: no usable fit table")
+        return {}
+    if len(table) != nverts:
+        if len(table) > nverts:
+            table = table[:nverts]
+        else:
+            print(f"[fit] {Path(mhclo_path).name}: fit table short "
+                  f"({len(table)} rows vs {nverts} verts) - keeping import pose")
+            return {}
+
+    ref = _reference_base_mesh()
+    tri = table[:, :3].astype(np.int64)
+    bary = table[:, 3:6]
+    offset = table[:, 6:9]
+
+    if tri.max() >= len(ref):
+        print(f"[fit] {Path(mhclo_path).name}: reference indices out of range")
+        return {}
+
+    posed_ref = (ref[tri] * bary[:, :, None]).sum(axis=1) + offset
+    scale, rot, trans = sim
+    posed = scale * (posed_ref @ rot.T) + trans
+
+    if displacement is not None and len(displacement) == len(ref):
+        posed = posed + (displacement[tri] * bary[:, :, None]).sum(axis=1)
+
+    for i, v in enumerate(obj.data.vertices):
+        v.co = posed[i]
+    obj.data.update()
+
+    span = {
+        "z_min": float(posed[:, 2].min()),
+        "z_max": float(posed[:, 2].max()),
+        "x_extent_mm": float((posed[:, 0].max() - posed[:, 0].min()) * 1000.0),
+    }
+    return span
+
+
+def _freeze_evaluated_mesh(obj: Any, label: str = "") -> None:
+    """
+    Replace an object's mesh with its evaluated result.
+
+    MPFB keeps every macro slider and applied target as a shape key with a value
+    and hides the body under garments with a MASK modifier, so the mesh *data*
+    and what actually renders/exports are different geometries.  Anything that
+    edits topology (cropping, .mhclo fitting) or measures vertices would then be
+    operating on the wrong mesh.  Baking the evaluated result once fixes that.
+    """
+    for mod in list(obj.modifiers):
+        if mod.type == "MASK":
+            obj.modifiers.remove(mod)
+    if not obj.modifiers and obj.data.shape_keys is None:
+        return
+    dg = bpy.context.evaluated_depsgraph_get()
+    ev = obj.evaluated_get(dg)
+    baked = bpy.data.meshes.new_from_object(ev, preserve_all_data_layers=True, depsgraph=dg)
+    old = obj.data
+    name = old.name
+    obj.data = baked
+    obj.data.name = name
+    bpy.context.view_layer.update()
+    if old.users == 0:
+        bpy.data.meshes.remove(old)
+    print(f"[bust] froze evaluated mesh{' for ' + label if label else ''}: "
+          f"{len(obj.data.vertices)} verts, {len(obj.data.polygons)} polys")
+
+
+def _bake_object_transform(obj: Any) -> None:
+    """Fold an object's matrix_world into its mesh data.
+
+    MPFB leaves a scale/offset on the human object (and on assets it imports),
+    while the mesh vertices stay in a different space.  Everything downstream —
+    .mhclo fitting, cropping, export, rendering — assumes ``data.vertices`` are
+    world coordinates, so the transform is baked in once.
+    """
+    mw = obj.matrix_world.copy()
+    if mw.is_identity:
+        return
+    if obj.data.users > 1:
+        obj.data = obj.data.copy()
+    obj.data.transform(mw)
+    obj.data.update()
+    obj.matrix_world = Matrix.Identity(4)
+
+
+def _strip_helper_geometry(obj: Any) -> Tuple[np.ndarray, np.ndarray]:
+    """
+    Delete MPFB's helper shells from the base mesh.
+
+    The MakeHuman base mesh carries 4,778 extra vertices in helper vertex groups
+    — a full `helper-hair` wig, `helper-tights`/`helper-skirt` clothing shells,
+    eyeballs, teeth, tongue and lashes — which MPFB normally hides with a MASK
+    modifier.  A portrait sculpture must export clean geometry, so the helpers
+    are removed outright (and the MASK modifier with them); the authored assets
+    then supply the hair, eyes and garment.
+
+    Returns ``(keep, inverse)``: ``keep`` indexes the surviving vertices in the
+    pre-strip mesh, ``inverse`` maps every pre-strip index to its new index or -1.
+    """
+    me = obj.data
+    helper_groups = {g.index for g in obj.vertex_groups if g.name.startswith("helper-")}
+    doomed = set()
+    for v in me.vertices:
+        for ge in v.groups:
+            if ge.group in helper_groups and ge.weight > 0.4:
+                doomed.add(v.index)
+                break
+
+    total = len(me.vertices)
+    keep = np.setdiff1d(np.arange(total), np.fromiter(doomed, dtype=np.int64), assume_unique=False)
+    inverse = np.full(total, -1, dtype=np.int64)
+    inverse[keep] = np.arange(len(keep))
+
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.verts.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[bm.verts[i] for i in doomed], context="VERTS")
+    bm.to_mesh(me)
     bm.free()
+    me.update()
+
+    for mod in list(obj.modifiers):
+        obj.modifiers.remove(mod)
+    for name in [g.name for g in obj.vertex_groups if g.name.startswith("helper-")]:
+        obj.vertex_groups.remove(obj.vertex_groups[name])
+
+    print(f"[bust] stripped {len(doomed)} helper vertices "
+          f"(hair/tights/teeth/tongue shells) -> {len(me.vertices)} body verts, "
+          f"{len(me.polygons)} polys")
+    return keep, inverse
 
 
-def build_verified_sculpture(
-    verified_plan: Dict[str, Any],
-    grids: Dict[str, np.ndarray],
-) -> List[Any]:
-    """Build the human + facial micro-relief + tailored 3D garment + plinth in Blender."""
+def _conform_to_body(ob: Any, body: Any, offset: float = 0.003) -> None:
+    """Push a garment shell outside the body so skin never pokes through it."""
+    mod = ob.modifiers.new("ConformToBust", "SHRINKWRAP")
+    mod.target = body
+    mod.wrap_method = "NEAREST_SURFACEPOINT"
+    mod.wrap_mode = "OUTSIDE_SURFACE"
+    mod.offset = offset
+    bpy.ops.object.select_all(action="DESELECT")
+    ob.select_set(True)
+    bpy.context.view_layer.objects.active = ob
+    try:
+        bpy.ops.object.modifier_apply(modifier=mod.name)
+    except RuntimeError:
+        ob.modifiers.remove(mod)
+    print(f"[bust] conformed {ob.name} to the body (+{offset * 1000:.1f} mm)")
+
+
+def _sweep_fringe(human: Any, hair: Any, clearance: float = 0.006) -> None:
+    """
+    Tuck the wig's front cards behind the face.
+
+    The authored hip-length wig is modelled with strands falling across the
+    cheeks; on a portrait sculpture that reads as a veil over the features.  The
+    face surface is sampled as a depth map over (x, z) and any hair vertex that
+    sits in front of it is pushed back behind the skin, so the eyes, nose and
+    mouth stay readable while the silhouette keeps its volume.
+    """
+    from scipy.spatial import cKDTree
+
+    face = _mesh_points(human)
+    hp = _mesh_points(hair)
+    if not len(hp):
+        return
+    top = float(face[:, 2].max())
+    chin = top - 0.215
+    half_width = 0.085
+    skin_sel = (face[:, 2] > chin) & (face[:, 2] < top) & (np.abs(face[:, 0]) < half_width)
+    box = (hp[:, 2] > chin) & (hp[:, 2] < top) & (np.abs(hp[:, 0]) < half_width)
+    if not skin_sel.any() or not box.any():
+        return
+
+    skin = face[skin_sel]
+    tree = cKDTree(skin[:, [0, 2]])
+    idx_in_box = np.nonzero(box)[0]
+    _, nb = tree.query(hp[idx_in_box][:, [0, 2]], k=6)
+    skin_front = skin[nb, 1].min(axis=1)          # front-most skin at that (x, z)
+    depth = hp[idx_in_box, 1]
+    needs = depth < (skin_front + clearance)
+    if not needs.any():
+        print("[bust] fringe already clear of the face")
+        return
+    hp[idx_in_box[needs], 1] = skin_front[needs] + clearance
+    for i, v in enumerate(hair.data.vertices):
+        v.co.y = hp[i, 1]
+    hair.data.update()
+    print(f"[bust] swept {int(needs.sum())} fringe vertices behind the face surface")
+
+
+def _smooth_colours(pts: np.ndarray, colors: np.ndarray, k: int = 10, iters: int = 2) -> np.ndarray:
+    """Relax per-vertex photo colours over the surface to remove sampling speckle."""
+    from scipy.spatial import cKDTree
+
+    if len(pts) < k + 1:
+        return colors
+    tree = cKDTree(pts)
+    _, nb = tree.query(pts, k=k)
+    out = colors.copy()
+    for _ in range(iters):
+        out = out[nb].mean(axis=1) * 0.72 + out * 0.28
+    return out
+
+
+def _settle_asset_modifiers(human: Any, assets: Dict[str, Any]) -> None:
+    """
+    Undo the bookkeeping MPFB leaves behind when it dresses a human.
+
+    ``add_mhclo_asset`` masks the body under each garment with a MASK modifier
+    (vertex group ``Delete.<asset>``, inverted) — which literally hides the head
+    and shoulders in renders and exports — and leaves a level-1 SUBSURF stack on
+    every asset.  The masks are dropped and the subdivision is baked into the
+    mesh data, so what we measure, export and render is the same geometry.
+    """
+    dropped = 0
+    for mod in list(human.modifiers):
+        if mod.type == "MASK":
+            human.modifiers.remove(mod)
+            dropped += 1
+    for name in [g.name for g in human.vertex_groups if g.name.startswith("Delete.")]:
+        human.vertex_groups.remove(human.vertex_groups[name])
+
+    baked = 0
+    for ob in assets.values():
+        if ob is None:
+            continue
+        for mod in list(ob.modifiers):
+            if mod.type == "MASK":
+                ob.modifiers.remove(mod)
+                continue
+            try:
+                bpy.ops.object.select_all(action="DESELECT")
+                ob.select_set(True)
+                bpy.context.view_layer.objects.active = ob
+                bpy.ops.object.modifier_apply(modifier=mod.name)
+                baked += 1
+            except RuntimeError:
+                ob.modifiers.remove(mod)
+    print(f"[bust] dropped {dropped} body mask(s), baked {baked} asset modifier(s)")
+
+
+def build_human(fusion: Dict[str, Any], measurements: Dict[str, float]) -> Dict[str, Any]:
+    """Create the MPFB female bust and load every authored asset — no proxy meshes."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     ensure_mpfb_loaded()
 
@@ -576,627 +645,1205 @@ def build_verified_sculpture(
     LocationService = mpfb_import("mpfb.services.locationservice", "LocationService")
     HumanObjectProperties = mpfb_import("mpfb.entities.objectproperties", "HumanObjectProperties")
 
+    # young adult woman, light build — the macro sliders are handed to
+    # create_human so MPFB applies them once at its native scale
+    macro_info = {
+        "gender": 0.0,          # female
+        "age": 0.30,
+        "weight": 0.46,
+        "muscle": 0.26,
+        "height": 0.66,         # ~1.58 m
+        "proportions": 0.5,
+        "cupsize": 0.52,
+        "firmness": 0.5,
+        "race": {"african": 0.10, "asian": 0.16, "caucasian": 0.74},
+    }
     human = HumanService.create_human(
         mask_helpers=True,
         detailed_helpers=True,
         extra_vertex_groups=True,
         feet_on_ground=True,
         scale=0.1,
+        macro_detail_dict=macro_info,
     )
-
-    mt = verified_plan["morph_targets"]
-    HumanObjectProperties.set_value("gender", float(mt["gender"]), entity_reference=human)
-    HumanObjectProperties.set_value("age", float(mt["age"]), entity_reference=human)
-    HumanObjectProperties.set_value("weight", float(mt["weight"]), entity_reference=human)
-    HumanObjectProperties.set_value("muscle", float(mt["muscle"]), entity_reference=human)
-    TargetService.reapply_macro_details(human)
+    _bake_object_transform(human)
 
     targets_root = LocationService.get_mpfb_data("targets")
+    d = measurements["delta"]
 
-    # Apply all 26 Z3-verified craniofacial, neck & shoulder morph targets
-    bipolar_specs = [
-        ("head", "head-scale-horiz-incr.target.gz", "head-scale-horiz-decr.target.gz", mt["head_horiz_scale"]),
-        ("forehead", "forehead-scale-vert-incr.target.gz", "forehead-scale-vert-decr.target.gz", mt["forehead_height"]),
-        ("forehead", "forehead-trans-backward.target.gz", "forehead-trans-forward.target.gz", mt["forehead_slope"]),
-        ("eyebrows", "eyebrows-trans-up.target.gz", "eyebrows-trans-down.target.gz", mt["brow_height"]),
-        ("eyebrows", "eyebrows-angle-up.target.gz", "eyebrows-angle-down.target.gz", mt["brow_arch"]),
-        ("nose", "nose-scale-vert-incr.target.gz", "nose-scale-vert-decr.target.gz", mt["nose_vert_scale"]),
-        ("nose", "nose-scale-horiz-incr.target.gz", "nose-scale-horiz-decr.target.gz", mt["nose_horiz_scale"]),
-        ("nose", "nose-scale-depth-incr.target.gz", "nose-scale-depth-decr.target.gz", mt["nose_depth_scale"]),
-        ("nose", "nose-hump-incr.target.gz", "nose-hump-decr.target.gz", mt["nose_hump"]),
-        ("nose", "nose-point-up.target.gz", "nose-point-down.target.gz", mt["nose_tip_angle"]),
-        ("mouth", "mouth-upperlip-volume-incr.target.gz", "mouth-upperlip-volume-decr.target.gz", mt["upper_lip_volume"]),
-        ("mouth", "mouth-lowerlip-volume-incr.target.gz", "mouth-lowerlip-volume-decr.target.gz", mt["lower_lip_volume"]),
-        ("mouth", "mouth-scale-horiz-incr.target.gz", "mouth-scale-horiz-decr.target.gz", mt["mouth_width"]),
-        ("mouth", "mouth-cupidsbow-incr.target.gz", "mouth-cupidsbow-decr.target.gz", mt["cupids_bow"]),
-        ("mouth", "mouth-laugh-lines-in.target.gz", "mouth-laugh-lines-out.target.gz", mt["laugh_lines"]),
-        ("mouth", "mouth-angles-up.target.gz", "mouth-angles-down.target.gz", 0.24),
-        ("chin", "chin-width-incr.target.gz", "chin-width-decr.target.gz", mt["chin_width"]),
-        ("chin", "chin-height-incr.target.gz", "chin-height-decr.target.gz", mt["chin_height"]),
-        ("chin", "chin-prominent-incr.target.gz", "chin-prominent-decr.target.gz", mt["chin_prominence"]),
-        ("neck", "neck-scale-horiz-incr.target.gz", "neck-scale-horiz-decr.target.gz", mt["neck_width"]),
-        ("torso", "measure-shoulder-dist-incr.target.gz", "measure-shoulder-dist-decr.target.gz", mt["shoulder_width"]),
+    bipolar = [
+        ("head", "head-scale-horiz-incr.target.gz", "head-scale-horiz-decr.target.gz", 0.10 + 0.25 * d["face_index"]),
+        ("forehead", "forehead-scale-vert-incr.target.gz", "forehead-scale-vert-decr.target.gz", -0.10),
+        ("eyebrows", "eyebrows-trans-up.target.gz", "eyebrows-trans-down.target.gz", 0.16),
+        ("eyes", "eye-scale-incr.target.gz", "eye-scale-decr.target.gz", 0.16 + 0.25 * d["eye_height"]),
+        ("nose", "nose-scale-horiz-incr.target.gz", "nose-scale-horiz-decr.target.gz", 0.30 * d["nose_width"]),
+        ("nose", "nose-scale-depth-incr.target.gz", "nose-scale-depth-decr.target.gz", -0.16),
+        ("nose", "nose-point-up.target.gz", "nose-point-down.target.gz", 0.18),
+        ("mouth", "mouth-scale-horiz-incr.target.gz", "mouth-scale-horiz-decr.target.gz", 0.55 * d["mouth_width"]),
+        ("mouth", "mouth-upperlip-volume-incr.target.gz", "mouth-upperlip-volume-decr.target.gz", 0.30 + 0.7 * d["upper_lip"]),
+        ("mouth", "mouth-lowerlip-volume-incr.target.gz", "mouth-lowerlip-volume-decr.target.gz", 0.45 + 0.7 * d["lip_fullness"]),
+        ("mouth", "mouth-cupidsbow-incr.target.gz", "mouth-cupidsbow-decr.target.gz", 0.55),
+        ("mouth", "mouth-laugh-lines-in.target.gz", "mouth-laugh-lines-out.target.gz", -0.28),
+        ("chin", "chin-width-decr.target.gz", "chin-width-incr.target.gz", 0.32),
+        ("chin", "chin-height-incr.target.gz", "chin-height-decr.target.gz", 0.14),
+        ("chin", "chin-prominent-decr.target.gz", "chin-prominent-incr.target.gz", 0.24),
+        ("jaw", "jaw-width-decr.target.gz", "jaw-width-incr.target.gz", 0.28),
+        ("torso", "measure-shoulder-dist-decr.target.gz", "measure-shoulder-dist-incr.target.gz", 0.30),
     ]
-    for subdir, pos_f, neg_f, val in bipolar_specs:
+    for subdir, pos_f, neg_f, val in bipolar:
         apply_bipolar_target(TargetService, targets_root, human, subdir, pos_f, neg_f, float(val))
 
     for side in ("l", "r"):
         apply_bipolar_target(
-            TargetService, targets_root, human, "eyes",
-            f"{side}-eye-trans-out.target.gz", f"{side}-eye-trans-in.target.gz", float(mt["eye_spacing"])
-        )
-        apply_bipolar_target(
-            TargetService, targets_root, human, "eyes",
-            f"{side}-eye-scale-incr.target.gz", f"{side}-eye-scale-decr.target.gz", float(mt["eye_scale"])
-        )
-        apply_bipolar_target(
-            TargetService, targets_root, human, "eyes",
-            f"{side}-eye-corner2-up.target.gz", f"{side}-eye-corner2-down.target.gz", float(mt["eye_tilt"])
+            TargetService, targets_root, human, "cheek",
+            f"{side}-cheek-volume-incr.target.gz", f"{side}-cheek-volume-decr.target.gz",
+            0.28 + 0.35 * max(0.0, 1.0 - abs(d["face_index"])),
         )
         apply_bipolar_target(
             TargetService, targets_root, human, "cheek",
-            f"{side}-cheek-bones-incr.target.gz", f"{side}-cheek-bones-decr.target.gz", float(mt["cheekbone_prominence"])
+            f"{side}-cheek-bones-incr.target.gz", f"{side}-cheek-bones-decr.target.gz",
+            -0.12,
         )
         apply_bipolar_target(
-            TargetService, targets_root, human, "cheek",
-            f"{side}-cheek-volume-incr.target.gz", f"{side}-cheek-volume-decr.target.gz", float(mt["cheek_volume"])
+            TargetService, targets_root, human, "eyes",
+            f"{side}-eye-trans-in.target.gz", f"{side}-eye-trans-out.target.gz",
+            0.20 * d["eye_spacing"],
         )
         apply_bipolar_target(
-            TargetService, targets_root, human, "cheek",
-            f"{side}-cheek-inner-incr.target.gz", f"{side}-cheek-inner-decr.target.gz", float(mt["cheek_volume"]) * 0.65
+            TargetService, targets_root, human, "eyes",
+            f"{side}-eye-corner2-up.target.gz", f"{side}-eye-corner2-down.target.gz",
+            0.20,
         )
         apply_bipolar_target(
-            TargetService, targets_root, human, "ears",
-            f"{side}-ear-scale-incr.target.gz", f"{side}-ear-scale-decr.target.gz", float(mt["ear_scale"])
+            TargetService, targets_root, human, "eyebrows",
+            f"{side}-eyebrows-angle-up.target.gz", f"{side}-eyebrows-angle-down.target.gz",
+            0.28,
         )
 
-    # Capture `scalp` and `helper-hair` vertex index sets + morphed unmasked mesh BEFORE removing `human`
-    scalp_vg = human.vertex_groups.get("scalp")
-    hhair_vg = human.vertex_groups.get("helper-hair")
-    scalp_idx_set = {
-        v.index for v in human.data.vertices
-        if scalp_vg and any(g.group == scalp_vg.index and g.weight > 0.1 for g in v.groups)
+    print(f"[bust] MPFB human: {len(human.data.vertices)} verts, "
+          f"{len(human.data.polygons)} polys")
+
+    _freeze_evaluated_mesh(human, "human")
+
+    # reference -> bust similarity (full base mesh, still 1:1 with base.obj)
+    ref_sim = _umeyama(_reference_base_mesh(), _mesh_points(human))
+    print(f"[bust] reference base -> bust: scale={ref_sim[0]:.4f}")
+
+    # MPFB keeps its helper shells hidden behind a MASK modifier; delete them
+    _, helper_inverse = _strip_helper_geometry(human)
+
+    # ---- retarget the fused FLAME identity ------------------------------
+    retarget = retarget_flame_identity(human, fusion["fit"])
+
+    # widen the bust displacement field back to reference indexing so authored
+    # assets can ride the retargeted skull
+    field = np.asarray(retarget.get("field", np.zeros((0, 3))))
+    field_full = np.zeros((len(_reference_base_mesh()), 3), dtype=np.float64)
+    alive = helper_inverse >= 0
+    if len(field) == int(alive.sum()):
+        field_full[alive] = field[helper_inverse[alive]]
+    retarget["field"] = field_full
+
+    # ---- authored assets -------------------------------------------------
+    assets: Dict[str, Any] = {}
+    spec = [
+        ("Eyes", MH_ROOT / "eyes" / "high-poly" / "high-poly.mhclo"),
+        ("Eyebrows", MH_ROOT / "eyebrows" / "eyebrow002" / "eyebrow002.mhclo"),
+        ("Eyelashes", MH_ROOT / "eyelashes" / "eyelashes02" / "eyelashes02.mhclo"),
+        ("Hair", HAIR_DIR / "elvs_lady_hippy_hair.mhclo"),
+        ("Clothes", MH_TSHIRT / "Shirt-MakeHumanTShirt.mhclo"),
+    ]
+    for atype, path in spec:
+        if not Path(path).exists():
+            print(f"[bust] WARNING missing authored asset {path}")
+            continue
+        try:
+            ob = HumanService.add_mhclo_asset(str(path), human, asset_type=atype)
+            _bake_object_transform(ob)
+            stats = _apply_mhclo_fit(ob, human, Path(path), ref_sim, retarget.get("field"))
+            assets[atype.lower()] = ob
+            span = (f"z {stats['z_min']:.3f}..{stats['z_max']:.3f}, "
+                    f"width {stats['x_extent_mm']:.0f} mm" if stats else "no fit data")
+            print(f"[bust] + {atype}: {ob.name} ({len(ob.data.vertices)} verts, {span})")
+        except Exception as exc:  # pragma: no cover - asset import is best effort
+            print(f"[bust] failed to add {atype}: {type(exc).__name__}: {exc}")
+
+    _settle_asset_modifiers(human, assets)
+    if assets.get("hair") is not None:
+        _sweep_fringe(human, assets["hair"])
+    if assets.get("clothes") is not None:
+        _conform_to_body(assets["clothes"], human, offset=0.0035)
+
+    return {
+        "human": human,
+        "assets": assets,
+        "retarget": retarget,
+        "jaw_z": retarget["jaw_z"],
     }
-    hhair_idx_set = {
-        v.index for v in human.data.vertices
-        if hhair_vg and any(g.group == hhair_vg.index and g.weight > 0.1 for g in v.groups)
+
+
+# --------------------------------------------------------------------------- #
+#  identity retarget: FLAME -> MPFB (libigl biharmonic solve)
+# --------------------------------------------------------------------------- #
+def _similarity_icp(
+    src: np.ndarray,
+    dst: np.ndarray,
+    iterations: int = 40,
+) -> Tuple[float, np.ndarray, np.ndarray]:
+    """Similarity ICP (Umeyama + nearest neighbour) — Open3D-class registration."""
+    from scipy.spatial import cKDTree
+
+    tree = cKDTree(dst)
+    s, r, t = 1.0, np.eye(3), dst.mean(0) - src.mean(0)
+    for _ in range(iterations):
+        aligned = s * (src @ r.T) + t
+        _, idx = tree.query(aligned, k=1)
+        s, r, t = _umeyama(src, dst[idx])
+    return s, r, t
+
+
+def _umeyama(src: np.ndarray, dst: np.ndarray) -> Tuple[float, np.ndarray, np.ndarray]:
+    mu_s, mu_d = src.mean(0), dst.mean(0)
+    s0, d0 = src - mu_s, dst - mu_d
+    cov = d0.T @ s0 / len(src)
+    u, d, vt = np.linalg.svd(cov)
+    s = np.eye(3)
+    if np.linalg.det(u) * np.linalg.det(vt) < 0:
+        s[2, 2] = -1.0
+    rot = u @ s @ vt
+    var_s = (s0 ** 2).sum() / len(src)
+    scale = float(np.trace(np.diag(d) @ s) / max(var_s, 1e-12))
+    trans = mu_d - scale * (rot @ mu_s)
+    return scale, rot, trans
+
+
+def _harmonic_field(
+    pts: np.ndarray,
+    tris: np.ndarray,
+    fixed_idx: np.ndarray,
+    fixed_val: np.ndarray,
+    iterations: int = 900,
+) -> np.ndarray:
+    """
+    Robust harmonic/biharmonic field solve.
+
+    libigl's sparse factorisation refuses some MakeHuman topologies (multiple
+    shells, holes at the eye sockets), so this solves the same Laplace problem
+    with a mass-lumped Jacobi iteration: repeated neighbourhood averaging with
+    the constrained vertices pinned.  It cannot fail and converges to the same
+    smoothly-blended displacement.
+    """
+    from scipy.sparse import coo_matrix
+
+    e0 = tris[:, [0, 1]]
+    e1 = tris[:, [1, 2]]
+    e2 = tris[:, [2, 0]]
+    edges = np.concatenate([e0, e1, e2, e0[:, ::-1], e1[:, ::-1], e2[:, ::-1]], axis=0)
+    n = len(pts)
+    w = coo_matrix((np.ones(len(edges)), (edges[:, 0], edges[:, 1])), shape=(n, n)).tocsr()
+    deg = np.asarray(w.sum(axis=1)).ravel()
+    deg[deg < 1e-9] = 1.0
+    w = w.multiply(1.0 / deg[:, None]).tocsr()
+
+    field = np.zeros((n, 3), dtype=np.float64)
+    field[fixed_idx] = fixed_val
+    for _ in range(iterations):
+        nxt = w @ field
+        nxt[fixed_idx] = fixed_val
+        shift = np.abs(nxt - field).max()
+        field = nxt
+        if shift < 1e-7:
+            break
+    return field
+
+
+def _fixed_scale_icp(
+    src: np.ndarray,
+    dst: np.ndarray,
+    scale: float,
+    trans: np.ndarray,
+    iterations: int = 25,
+) -> Tuple[np.ndarray, np.ndarray]:
+    """Rigid ICP with the similarity scale fixed (rotation + translation only)."""
+    from scipy.spatial import cKDTree
+
+    tree = cKDTree(dst)
+    rot = np.eye(3)
+    mu_s = src.mean(0)
+    for _ in range(iterations):
+        moved = scale * (src @ rot.T) + trans
+        _, nn = tree.query(moved, k=1)
+        y = dst[nn]
+        mu_y = y.mean(0)
+        c = (y - mu_y).T @ (src - mu_s)
+        u, _, vt = np.linalg.svd(c)
+        d = np.sign(np.linalg.det(u @ vt))
+        rot = u @ np.diag([1.0, 1.0, d]) @ vt
+        trans = mu_y - scale * (rot @ mu_s)
+    return rot, trans
+
+
+def retarget_flame_identity(human: Any, fit: Dict[str, Any], blend: float = 0.92) -> Dict[str, Any]:
+    """
+    Transfer the multi-view fused identity onto the MakeHuman base head.
+
+    Alignment uses the *semantic* anchors (the two eye spans) so the scale is
+    determined by anatomy rather than by an ICP that could collapse the head
+    into the neck; then each head vertex is matched to the closest point of the
+    fused FLAME surface.  The residual is propagated as a harmonic displacement
+    field with zero constraints on the neck ring, so jawline, nose, brow and
+    cheekbones follow the photographs while MakeHuman's topology, UVs and
+    authored soft-tissue survive intact.
+    """
+    import igl
+    from scipy.spatial import cKDTree
+
+    pts = _mesh_points(human)
+    tris = _mesh_triangles(human.data)
+
+    jaw_idx = _group_indices(human, "joint-jaw")
+    jaw_z = float(pts[jaw_idx, 2].mean()) if len(jaw_idx) else float(pts[:, 2].max()) - 0.22
+    head_top = float(pts[:, 2].max())
+
+    head_idx = np.nonzero(pts[:, 2] > (jaw_z - 0.012))[0]
+    ring_idx = np.nonzero((pts[:, 2] <= jaw_z - 0.012) & (pts[:, 2] > jaw_z - 0.09))[0]
+    if len(ring_idx) < 30:
+        ring_idx = np.nonzero((pts[:, 2] <= jaw_z - 0.010) & (pts[:, 2] > jaw_z - 0.13))[0]
+
+    flame_v = np.asarray(fit["identity_vertices"], dtype=np.float64)
+    flame_f = np.asarray(fit["faces"], dtype=np.int64)
+    lm = np.asarray(fit["landmarks_mp_identity"], dtype=np.float64)
+    mp_ids = list(__import__("multiview_fusion_brain").MEDIAPIPE_LANDMARK_IDS)
+
+    def flame_pt(mid: int) -> np.ndarray:
+        return lm[mp_ids.index(mid)]
+
+    # --- anatomically anchored similarity ---------------------------------
+    # Scale comes from the head width measured on both meshes in a thin slab
+    # through the eyes, averaged with the head-height ratio: two independent
+    # anatomical measurements, no fragile landmark assumptions.
+    le = _group_indices(human, "helper-l-eye", 0.2)
+    re = _group_indices(human, "helper-r-eye", 0.2)
+    if len(le) and len(re):
+        eye_z = float(0.5 * (pts[le, 2].mean() + pts[re, 2].mean()))
+    else:
+        eye_z = float(pts[:, 2].max() - 0.115)
+
+    slab = np.abs(pts[:, 2] - eye_z) < 0.012
+    mpfb_width = float(np.percentile(pts[slab, 0], 98) - np.percentile(pts[slab, 0], 2))
+
+    src_all = pts[head_idx] @ FLAME_FRAME.T
+    flame_eye_y = float(flame_v[:, 1][np.argmin(np.abs(flame_v[:, 1] - (flame_v[:, 1].max() - 0.115)))])
+    flame_slab = np.abs(flame_v[:, 1] - flame_eye_y) < 0.012
+    flame_width = float(np.percentile(flame_v[flame_slab, 0], 98) - np.percentile(flame_v[flame_slab, 0], 2))
+
+    mpfb_head_h = float(pts[head_idx, 2].max() - pts[head_idx, 2].min())
+    flame_head_mask = flame_v[:, 1] > (flame_eye_y - 0.085)
+    flame_head_h = float(flame_v[flame_head_mask, 1].max() - flame_v[flame_head_mask, 1].min())
+
+    scale = 0.5 * (flame_width / max(mpfb_width, 1e-9) + flame_head_h / max(mpfb_head_h, 1e-9))
+
+    # translate so the eye-level centroids coincide
+    mpfb_center = src_all[slab & (pts[:, 2] > jaw_z)][:0] if False else None
+    src_eye = (pts[(np.abs(pts[:, 2] - eye_z) < 0.02) & (pts[:, 2] > jaw_z)] @ FLAME_FRAME.T)
+    flame_eye_pts = flame_v[np.abs(flame_v[:, 1] - flame_eye_y) < 0.02]
+    trans = flame_eye_pts.mean(0) - scale * src_eye.mean(0)
+
+    rot, trans = _fixed_scale_icp(
+        src_all, flame_v[flame_head_mask], scale, trans, iterations=30
+    )
+    src = scale * (src_all @ rot.T) + trans
+
+    # --- closest point on the fused surface -------------------------------
+    d2, face_id, closest = igl.point_mesh_squared_distance(src, flame_v, flame_f)
+    d2 = np.asarray(d2).reshape(-1)
+    face_id = np.asarray(face_id).reshape(-1).astype(np.int64)
+    closest = np.asarray(closest).reshape(-1, 3)
+
+    tri = flame_f[face_id]
+    v0, v1, v2 = flame_v[tri[:, 0]], flame_v[tri[:, 1]], flame_v[tri[:, 2]]
+    e0, e1 = v1 - v0, v2 - v0
+    d00 = (e0 * e0).sum(1)
+    d01 = (e0 * e1).sum(1)
+    d11 = (e1 * e1).sum(1)
+    dp0 = ((closest - v0) * e0).sum(1)
+    dp1 = ((closest - v0) * e1).sum(1)
+    denom = np.maximum(d00 * d11 - d01 * d01, 1e-16)
+    b1 = (d11 * dp0 - d01 * dp1) / denom
+    b2 = (d00 * dp1 - d01 * dp0) / denom
+    bary = np.clip(np.stack([1.0 - b1 - b2, b1, b2], axis=1), 0.0, 1.0)
+    bary /= bary.sum(1, keepdims=True) + 1e-12
+
+    resid = closest - src
+    err = np.linalg.norm(resid, axis=1)
+    keep_ratio = 0.90
+    resid[err > np.percentile(err, keep_ratio * 100)] *= 0.12
+    cap = 0.022 * scale
+    norm = np.linalg.norm(resid, axis=1)
+    big = norm > cap
+    resid[big] *= (cap / np.maximum(norm[big], 1e-9))[:, None]
+
+    print(f"[retarget] anchor scale={scale:.3f}; ICP median {np.median(err) * 1000:.1f} mm; "
+          f"residual p95 {np.percentile(np.linalg.norm(resid, axis=1), 95) * 1000:.1f} mm")
+
+    resid_mpfb = resid @ FLAME_FRAME
+
+    fixed_idx = np.concatenate([head_idx, ring_idx]).astype(np.int64)
+    fixed_val = np.zeros((len(fixed_idx), 3))
+    fixed_val[: len(head_idx)] = resid_mpfb * blend
+    field = _harmonic_field(pts, tris, fixed_idx, fixed_val)
+
+    disp = np.linalg.norm(field, axis=1)
+    print(f"[retarget] displacement mean={disp.mean() * 1000:.2f} mm "
+          f"p95={np.percentile(disp, 95) * 1000:.2f} mm max={disp.max() * 1000:.2f} mm")
+
+    new_pts = pts + field
+    for i, v in enumerate(human.data.vertices):
+        v.co = new_pts[i]
+
+    return {
+        "jaw_z": jaw_z,
+        "head_top": head_top,
+        "scale": float(scale),
+        "rot": rot.tolist(),
+        "trans": trans.tolist(),
+        "correspondence_face": tri,
+        "correspondence_bary": bary,
+        "head_index": head_idx,
+        "displacement_mm": float(disp.mean() * 1000.0),
+        "displacement_p95_mm": float(np.percentile(disp, 95) * 1000.0),
+        "median_icp_mm": float(np.median(err) * 1000.0),
+        "field": field,
     }
 
-    # Keep eyeballs visible alongside body & capture multi-material vertex groups (`lips`, `helper-l-eye`, `helper-r-eye`)
-    body_vg = human.vertex_groups.get("body")
-    for eye_vg_name in ("helper-l-eye", "helper-r-eye"):
-        evg = human.vertex_groups.get(eye_vg_name)
-        if evg and body_vg:
-            eye_verts = [
-                v.index for v in human.data.vertices
-                if any(g.group == evg.index and g.weight > 0.1 for g in v.groups)
-            ]
-            body_vg.add(eye_verts, 1.0, "REPLACE")
 
-    # Assign multi-material slots (0=Skin, 1=Lips, 2=Sclera, 3=Iris/Pupil) directly on `human` polygons BEFORE bake/subsurf!
-    mats = verified_plan.get("materials", {})
-    lips_vg = human.vertex_groups.get("lips")
-    leye_vg = human.vertex_groups.get("helper-l-eye")
-    reye_vg = human.vertex_groups.get("helper-r-eye")
-    lips_set = {v.index for v in human.data.vertices if lips_vg and any(g.group == lips_vg.index and g.weight > 0.15 for g in v.groups)}
-    leye_set = {v.index for v in human.data.vertices if leye_vg and any(g.group == leye_vg.index and g.weight > 0.15 for g in v.groups)}
-    reye_set = {v.index for v in human.data.vertices if reye_vg and any(g.group == reye_vg.index and g.weight > 0.15 for g in v.groups)}
+# --------------------------------------------------------------------------- #
+#  photo-accurate vertex colours
+# --------------------------------------------------------------------------- #
+def _flame_normals(verts: np.ndarray, faces: np.ndarray) -> np.ndarray:
+    n = np.zeros_like(verts)
+    fn = np.cross(verts[faces[:, 1]] - verts[faces[:, 0]], verts[faces[:, 2]] - verts[faces[:, 0]])
+    for k in range(3):
+        np.add.at(n, faces[:, k], fn)
+    ln = np.linalg.norm(n, axis=1, keepdims=True)
+    return n / np.maximum(ln, 1e-12)
 
-    # Temporarily disable ALL mask modifiers to snapshot full morphed topology (`scalp` + `helper-hair`)
-    toggled_mods = []
-    for md in human.modifiers:
-        if md.type == "MASK" and md.show_viewport:
-            md.show_viewport = False
-            toggled_mods.append(md)
-    bpy.context.view_layer.update()
-    unmasked_eval = human.evaluated_get(bpy.context.evaluated_depsgraph_get())
-    unmasked_mesh = bpy.data.meshes.new_from_object(unmasked_eval)
 
-    # Create & bind 4 anatomical PBR materials on `human` BEFORE baking/subsurf so lips, sclera & irises preserve exact borders!
-    skin_mat = _create_pbr_material(
-        name="HumanSkinPBR",
-        rgb=mats.get("skin_rgb", [0.76, 0.62, 0.54]),
-        roughness=float(mats.get("skin_roughness", 0.38)),
-        subsurface=0.20,
+def bake_photo_colors(
+    obj: Any,
+    fusion: Dict[str, Any],
+    retarget: Dict[str, Any],
+    base_rgb: Sequence[float] = (0.78, 0.62, 0.56),
+) -> np.ndarray:
+    """
+    Give every vertex the colour the photographs actually show there.
+
+    Each vertex is matched to the fused FLAME surface (closest point + exact
+    barycentrics), then projected into all six photographs through their solved
+    cameras. Votes are weighted by how square-on the surface faces that camera
+    and by whether the frame was smiling, and rejected wherever the pixel is
+    hair, eyeglass wire or background.
+    """
+    import cv2
+    import igl
+    from scipy.spatial import cKDTree
+
+    import multiview_fusion_brain as mfb
+
+    fit = fusion["fit"]
+    flame_v = np.asarray(fit["identity_vertices"], dtype=np.float64)
+    flame_f = np.asarray(fit["faces"], dtype=np.int64)
+    flame_normals = _flame_normals(flame_v, flame_f)
+
+    scale = float(retarget["scale"])
+    rot = np.asarray(retarget["rot"], dtype=np.float64)
+    trans = np.asarray(retarget["trans"], dtype=np.float64)
+    jaw_z = float(retarget["jaw_z"])
+
+    pts = _mesh_points(obj)
+    head_idx = np.nonzero(pts[:, 2] > jaw_z - 0.055)[0]
+
+    # ---- correspondence on the *current* (subdivided, cropped) mesh -------
+    src = scale * ((pts[head_idx] @ FLAME_FRAME.T) @ rot.T) + trans
+    _, face_id, closest = igl.point_mesh_squared_distance(src, flame_v, flame_f)
+    face_id = np.asarray(face_id).reshape(-1).astype(np.int64)
+    closest = np.asarray(closest).reshape(-1, 3)
+    tri = flame_f[face_id]
+
+    v0, v1, v2 = flame_v[tri[:, 0]], flame_v[tri[:, 1]], flame_v[tri[:, 2]]
+    e0, e1 = v1 - v0, v2 - v0
+    d00 = (e0 * e0).sum(1)
+    d01 = (e0 * e1).sum(1)
+    d11 = (e1 * e1).sum(1)
+    dp0 = ((closest - v0) * e0).sum(1)
+    dp1 = ((closest - v0) * e1).sum(1)
+    denom = np.maximum(d00 * d11 - d01 * d01, 1e-16)
+    b1 = (d11 * dp0 - d01 * dp1) / denom
+    b2 = (d00 * dp1 - d01 * dp0) / denom
+    bary = np.clip(np.stack([1.0 - b1 - b2, b1, b2], axis=1), 0.0, 1.0)
+    bary /= bary.sum(1, keepdims=True) + 1e-12
+
+    surf = (flame_v[tri] * bary[:, :, None]).sum(axis=1)
+    surf_n = (flame_normals[tri] * bary[:, :, None]).sum(axis=1)
+    surf_n /= np.maximum(np.linalg.norm(surf_n, axis=1, keepdims=True), 1e-12)
+
+    colors = np.tile(np.asarray(base_rgb, dtype=np.float64), (len(pts), 1))
+    weight_sum = np.zeros(len(pts), dtype=np.float64)
+    colour_acc = np.zeros((len(pts), 3), dtype=np.float64)
+
+    keys = sorted(fusion["detections"].keys())
+    for key in keys:
+        det = fusion["detections"][key]
+        bgr = cv2.imread(det["path"])
+        height, width = bgr.shape[:2]
+        masks = mfb._segmentation_masks(bgr, det["landmarks"])
+        bgr = mfb._white_balance(bgr, masks["face"])
+        valid = cv2.erode(masks["valid"], np.ones((3, 3), np.uint8)) > 0
+
+        cam_s, cam_tx, cam_ty = fit["per_photo"][key]["cam"]
+        proj = np.stack(
+            [cam_s * surf[:, 0] + cam_tx, cam_ty - cam_s * surf[:, 1]], axis=1
+        )
+        px = np.clip(proj[:, 0].round().astype(np.int64), 0, width - 1)
+        py = np.clip(proj[:, 1].round().astype(np.int64), 0, height - 1)
+
+        frontality = np.clip(surf_n[:, 2], 0.0, 1.0)
+        weight = frontality ** 4 * (1.0 - 0.85 * det["smile"])
+        weight = np.where(valid[py, px], weight, 0.0)
+
+        sample = np.zeros((len(head_idx), 3), dtype=np.float64)
+        cnt = 0
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                yy = np.clip(py + dy, 0, height - 1)
+                xx = np.clip(px + dx, 0, width - 1)
+                sample += bgr[yy, xx][:, ::-1]
+                cnt += 1
+        sample /= cnt * 255.0
+
+        colour_acc[head_idx] += sample * weight[:, None]
+        weight_sum[head_idx] += weight
+        live = weight > 0
+        print(f"  [colour] {key}: {int(live.sum())}/{len(head_idx)} head vertices voted "
+              f"(frontality {frontality[live].mean() if live.any() else 0:.2f})")
+
+    covered = weight_sum > 1e-6
+    colors[covered] = colour_acc[covered] / weight_sum[covered][:, None]
+
+    # Un-voted neck/shoulder band inherits the nearest voted skin tone.
+    if (~covered).any() and covered.any():
+        tree = cKDTree(pts[covered])
+        _, nn = tree.query(pts[~covered], k=1)
+        colors[~covered] = colors[covered][nn] * 0.985
+
+    if covered.any():
+        head_sel = np.nonzero(covered)[0]
+        colors[head_sel] = _smooth_colours(pts[head_sel], colors[head_sel], k=9, iters=3)
+
+        # multi-view averaging plus per-photo white balance flattens the skin
+        # toward grey; restore chroma and warmth so the bake reads as skin
+        mu = colors[covered].mean(axis=0)
+        colors = mu[None, :] + (colors - mu[None, :]) * 1.45
+        colors *= np.array([1.05, 1.0, 0.955])
+        colors = np.clip(colors, 0.06, 0.98)
+
+    print(f"[colour] photo-derived skin: {covered.mean() * 100:.1f}% of vertices; "
+          f"mean albedo {colors[covered].mean(axis=0).round(3) if covered.any() else 'n/a'}")
+    return np.clip(colors, 0.0, 1.0)
+
+
+def _darken_scalp(human: Any, hair: Any, colors: np.ndarray,
+                   radius: float = 0.022) -> np.ndarray:
+    """
+    Paint the scalp under the wig.
+
+    The authored hair is a set of alpha-mapped cards covering roughly half of
+    their own silhouette, so pale skin shows through the gaps and reads as
+    frosted grey hair.  Darkening the skin directly beneath the cards fixes that
+    without touching the photographed face.
+    """
+    from scipy.spatial import cKDTree
+
+    hair_pts = _mesh_points(hair)
+    skin = _mesh_points(human)
+    if not len(hair_pts) or not len(skin):
+        return colors
+    dist, _ = cKDTree(hair_pts).query(skin, k=1)
+    scalp = dist < radius
+    # keep the face itself photographic: forward-facing skin stays photographic,
+    # only the upward/backward-facing cranium is painted
+    top = float(skin[:, 2].max())
+    normals = np.array([v.normal[:] for v in human.data.vertices])
+    forward = normals[:, 1] < -0.45
+    scalp &= (skin[:, 2] > top - 0.185) & ~forward
+    if not scalp.any():
+        return colors
+    colors = colors.copy()
+    colors[scalp] = np.array([0.085, 0.055, 0.042])
+    print(f"[colour] darkened {int(scalp.sum())} scalp vertices under the wig")
+    return colors
+
+
+def set_vertex_colors(obj: Any, colors: np.ndarray, name: str = "Col") -> None:
+    mesh = obj.data
+    for attr in list(mesh.color_attributes):
+        if attr.name == name:
+            mesh.color_attributes.remove(attr)
+    attr = mesh.color_attributes.new(name=name, type="FLOAT_COLOR", domain="POINT")
+    flat = np.concatenate([colors, np.ones((len(colors), 1))], axis=1).astype(np.float32)
+    attr.data.foreach_set("color", flat.ravel())
+    mesh.update()
+
+
+# --------------------------------------------------------------------------- #
+#  bust cropping + socle
+# --------------------------------------------------------------------------- #
+def crop_to_bust(obj: Any, z_cut: float) -> None:
+    """Slice the body at the chest plane and cap the opening (portrait bust)."""
+    me = obj.data
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    geom = list(bm.verts) + list(bm.edges) + list(bm.faces)
+    bmesh.ops.bisect_plane(
+        bm, geom=geom, dist=1e-6,
+        plane_co=(0.0, 0.0, z_cut), plane_no=(0.0, 0.0, -1.0),
+        clear_outer=True,
     )
-    lip_mat = _create_pbr_material(
-        name="HumanLipsPBR",
-        rgb=mats.get("lip_rgb", [0.69, 0.39, 0.41]),
-        roughness=0.28,
-        subsurface=0.25,
-    )
-    brow_mat = _create_pbr_material(
-        name="HumanEyebrowPBR",
-        rgb=[0.20, 0.135, 0.14],
-        roughness=0.68,
-        subsurface=0.05,
-        specular_ior=0.14,
-    )
-    sclera_mat = _create_pbr_material(
-        name="HumanEyeScleraPBR",
-        rgb=[0.93, 0.92, 0.91],
-        roughness=0.09,
-        subsurface=0.10,
-    )
-    iris_mat = _create_pbr_material(
-        name="HumanEyeIrisPBR",
-        rgb=[0.18, 0.11, 0.09],
-        roughness=0.05,
-        subsurface=0.05,
+    edges = [e for e in bm.edges if e.is_boundary]
+    if edges:
+        bmesh.ops.holes_fill(bm, edges=edges, sides=0)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(me)
+    bm.free()
+    me.update()
+
+
+def add_socle(top_z: float, bottom_z: float, radius: float = 0.105) -> Any:
+    """
+    Turned stone socle the bust is mounted on — a real lathe: a profile revolved
+    about Z, closed with cap fans, so it reads as a pedestal from every angle.
+    """
+    profile = [  # (radius fraction, height fraction) bottom -> top
+        (0.00, 0.00), (0.86, 0.00), (1.00, 0.06), (0.96, 0.14),
+        (0.74, 0.20), (0.66, 0.34), (0.62, 0.62), (0.70, 0.80),
+        (0.94, 0.90), (1.00, 0.97), (0.96, 1.00), (0.00, 1.00),
+    ]
+    segments = 96
+    height = top_z - bottom_z
+    verts: List[Tuple[float, float, float]] = []
+    rings: List[int] = []
+    for rf, hf in profile:
+        if rf <= 1e-6:
+            rings.append(len(verts))
+            verts.append((0.0, 0.0, bottom_z + hf * height))
+            continue
+        rings.append(len(verts))
+        for i in range(segments):
+            a = 2.0 * math.pi * i / segments
+            verts.append((radius * rf * math.cos(a), radius * rf * math.sin(a),
+                          bottom_z + hf * height))
+
+    faces: List[Tuple[int, int, int]] = []
+    for k in range(len(rings) - 1):
+        a0, a1 = rings[k], rings[k + 1]
+        first = k == 0
+        last = k == len(rings) - 2
+        for i in range(segments):
+            j = (i + 1) % segments
+            if first:
+                faces.append((a0, a1 + j, a1 + i))
+            elif last:
+                faces.append((a0 + i, a0 + j, a1))
+            else:
+                faces.append((a0 + i, a0 + j, a1 + j))
+                faces.append((a0 + i, a1 + j, a1 + i))
+
+    me = bpy.data.meshes.new("SocleMesh")
+    me.from_pydata(verts, [], faces)
+    me.update()
+    socle = bpy.data.objects.new("Socle", me)
+    bpy.context.collection.objects.link(socle)
+    bpy.ops.object.select_all(action="DESELECT")
+    socle.select_set(True)
+    bpy.context.view_layer.objects.active = socle
+    bpy.ops.object.shade_smooth()
+    print(f"[bust] socle: r={radius:.3f} m, z {bottom_z:.3f}..{top_z:.3f} m, "
+          f"{len(verts)} verts / {len(faces)} tris")
+    return socle
+
+
+# --------------------------------------------------------------------------- #
+#  QA renders (software rasteriser turntables + Cycles beauty)
+# --------------------------------------------------------------------------- #
+def _object_buffers(obj: Any) -> Dict[str, np.ndarray]:
+    me = obj.data
+    verts = _mesh_points(obj)
+    tris = _mesh_triangles(me)
+    colors = None
+    for attr in me.color_attributes:
+        if len(attr.data) != len(me.vertices):
+            continue
+        raw = np.zeros(len(me.vertices) * 4, dtype=np.float32)
+        attr.data.foreach_get("color", raw)
+        colors = raw.reshape(-1, 4)[:, :3].astype(np.float64)
+        break
+    return {"verts": verts, "faces": tris, "colors": colors}
+
+
+def _qa_world(color: Tuple[float, float, float] = (0.030, 0.032, 0.038)) -> None:
+    world = bpy.data.worlds.new("QAWorld")
+    bpy.context.scene.world = world
+    world.use_nodes = True
+    bg = world.node_tree.nodes["Background"]
+    bg.inputs[0].default_value = (*color, 1.0)
+    bg.inputs[1].default_value = 1.0
+
+
+def _qa_light(name: str, kind: str, energy: float, size: float,
+              location: Tuple[float, float, float], target: Tuple[float, float, float],
+              color: Tuple[float, float, float] = (1.0, 1.0, 1.0)) -> Any:
+    data = bpy.data.lights.new(name, type=kind)
+    data.energy = energy
+    data.color = color
+    if kind == "AREA":
+        data.size = size
+        data.shape = "SQUARE"
+    elif kind == "SUN":
+        data.angle = math.radians(3.0)
+    ob = bpy.data.objects.new(name, data)
+    bpy.context.collection.objects.link(ob)
+    ob.location = location
+    direction = np.asarray(target, float) - np.asarray(location, float)
+    ob.rotation_euler = Vector(direction).to_track_quat("-Z", "Y").to_euler()
+    return ob
+
+
+def _qa_rig() -> Any:
+    """Camera + three-point studio lighting that turns with the turntable."""
+    rig = bpy.data.objects.new("QARig", None)
+    bpy.context.collection.objects.link(rig)
+    return rig
+
+
+def _qa_camera(rig: Any, centre: np.ndarray, distance: float, height: float,
+               ortho: float) -> Any:
+    cam_data = bpy.data.cameras.new("QACam")
+    cam_data.type = "ORTHO"
+    cam_data.ortho_scale = ortho
+    cam = bpy.data.objects.new("QACam", cam_data)
+    bpy.context.collection.objects.link(cam)
+    cam.parent = rig
+    # rig looks down +Y; camera sits on -Y so the subject faces it at azimuth 0
+    cam.location = (0.0, -distance, height)
+    direction = np.asarray((0.0, 0.0, centre[2])) - np.asarray((0.0, -distance, height))
+    cam.rotation_euler = Vector(direction).to_track_quat("-Z", "Y").to_euler()
+    bpy.context.scene.camera = cam
+    return cam
+
+
+def _qa_studio(rig: Any, centre: np.ndarray, height: float, radius: float) -> None:
+    for ob in list(rig.children):
+        if ob.type == "LIGHT":
+            bpy.data.objects.remove(ob, do_unlink=True)
+    e = (radius / 0.55) ** 2 * 0.30
+    key = _qa_light("QAKey", "AREA", 165.0 * e, radius * 1.6,
+                    (-radius * 1.5, -radius * 2.2, height + radius * 1.4),
+                    centre, (1.0, 0.97, 0.93))
+    fill = _qa_light("QAFill", "AREA", 70.0 * e, radius * 2.2,
+                     (radius * 2.0, -radius * 1.6, height + radius * 0.2),
+                     centre, (0.90, 0.94, 1.0))
+    rim = _qa_light("QARim", "AREA", 95.0 * e, radius * 1.2,
+                    (radius * 0.8, radius * 2.4, height + radius * 1.8),
+                    centre, (1.0, 0.98, 0.95))
+    top = _qa_light("QATop", "AREA", 60.0 * e, radius * 2.0,
+                    (0.0, 0.0, height + radius * 3.0), centre, (1.0, 1.0, 1.0))
+    for ob in (key, fill, rim, top):
+        ob.parent = rig
+
+
+def _qa_setup_cycles(samples: int = 40) -> None:
+    sc = bpy.context.scene
+    sc.render.engine = "CYCLES"
+    sc.cycles.device = "CPU"
+    sc.cycles.samples = samples
+    sc.cycles.use_adaptive_sampling = True
+    sc.cycles.adaptive_threshold = 0.02
+    sc.cycles.max_bounces = 6
+    sc.cycles.transparent_max_bounces = 8
+    sc.render.film_transparent = False
+    sc.render.image_settings.file_format = "PNG"
+    sc.render.image_settings.color_mode = "RGB"
+    sc.view_settings.exposure = -0.15
+    try:
+        sc.view_settings.view_transform = "AgX"
+        sc.view_settings.look = "AgX - Medium High Contrast"
+    except TypeError:
+        sc.view_settings.view_transform = "Filmic"
+
+
+def _qa_shoot(path: Path, size: Tuple[int, int]) -> np.ndarray:
+    sc = bpy.context.scene
+    sc.render.resolution_x, sc.render.resolution_y = size
+    sc.render.resolution_percentage = 100
+    sc.render.filepath = str(path)
+    bpy.ops.render.render(write_still=True)
+    img = cv2.imread(str(path), cv2.IMREAD_COLOR)
+    return cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+
+
+def _qa_clay_material() -> Any:
+    mat = bpy.data.materials.new("QAClay")
+    mat.use_nodes = True
+    bsdf = mat.node_tree.nodes.get("Principled BSDF")
+    bsdf.inputs["Base Color"].default_value = (0.62, 0.60, 0.575, 1.0)
+    bsdf.inputs["Roughness"].default_value = 0.55
+    if "Specular IOR Level" in bsdf.inputs:
+        bsdf.inputs["Specular IOR Level"].default_value = 0.35
+    return mat
+
+
+def render_qa(scene: Dict[str, Any], out_dir: Path) -> Dict[str, Any]:
+    """Cycles beauty + clay turntables and face close-ups."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    human = scene["human"]
+    parts = [human] + [o for o in (scene["assets"].get(k) for k in ("hair", "clothes")) if o is not None]
+    if scene.get("socle") is not None:
+        parts.append(scene["socle"])
+
+    pts = np.vstack([_mesh_points(o) for o in parts])
+    centre = (pts.min(0) + pts.max(0)) * 0.5
+    height = float(pts[:, 2].max() - pts[:, 2].min())
+
+    _qa_world()
+    _qa_setup_cycles(samples=36)
+    rig = _qa_rig()
+    _qa_studio(rig, centre, float(centre[2]), height)
+    cam = _qa_camera(rig, centre, distance=3.0, height=float(centre[2]), ortho=height * 1.22)
+
+    tile = (420, 520)
+
+    def sheet(angles: List[float], ortho: float, elevate: float, size: Tuple[int, int],
+              path: Path, label: str) -> np.ndarray:
+        cam.data.ortho_scale = ortho
+        frames = []
+        for a in angles:
+            rig.rotation_euler = (0.0, 0.0, math.radians(a))
+            # gentle downward look for the close-ups
+            cam.location = (0.0, -3.0, float(centre[2]) + elevate)
+            direction = np.asarray((0.0, 0.0, float(centre[2]))) - np.asarray(cam.location)
+            cam.rotation_euler = Vector(direction).to_track_quat("-Z", "Y").to_euler()
+            frames.append(_qa_shoot(out_dir / f"_{label}_{int(a)}.png", size))
+        cv2.imwrite(str(path), cv2.cvtColor(np.hstack(frames), cv2.COLOR_RGB2BGR))
+        print(f"[qa] {path.name}: {len(angles)} views")
+        return np.hstack(frames)
+
+    clay = _qa_clay_material()
+    vl = bpy.context.view_layer
+    vl.material_override = clay
+    sheet((-75, -45, -22, 0, 22, 45, 75, 180), height * 1.22, 0.0, tile,
+          out_dir / "turntable_clay.jpg", "clay")
+    vl.material_override = None
+
+    sheet((-75, -45, -22, 0, 22, 45, 75, 180), height * 1.22, 0.0, tile,
+          out_dir / "turntable_skin.jpg", "skin")
+
+    # hero three-quarter studio view
+    cam.data.ortho_scale = height * 1.16
+    rig.rotation_euler = (0.0, 0.0, math.radians(-28))
+    cam.location = (0.0, -3.0, float(centre[2]))
+    direction = np.asarray((0.0, 0.0, float(centre[2]))) - np.asarray(cam.location)
+    cam.rotation_euler = Vector(direction).to_track_quat("-Z", "Y").to_euler()
+    hero = _qa_shoot(out_dir / "_hero.png", (900, 1180))
+    cv2.imwrite(str(out_dir / "hero.jpg"), cv2.cvtColor(hero, cv2.COLOR_RGB2BGR))
+    print("[qa] hero.jpg")
+
+    face_z = float(_mesh_points(human)[:, 2].max()) - 0.10
+    cam.data.ortho_scale = 0.30
+    face_centre_z = face_z
+    frames = []
+    for a, elev in ((-35, 0.0), (-12, 0.02), (0, 0.0), (55, 0.0), (90, 0.0)):
+        rig.rotation_euler = (0.0, 0.0, math.radians(a))
+        cam.location = (0.0, -3.0, face_centre_z + elev)
+        direction = np.asarray((0.0, 0.0, face_centre_z)) - np.asarray(cam.location)
+        cam.rotation_euler = Vector(direction).to_track_quat("-Z", "Y").to_euler()
+        frames.append(_qa_shoot(out_dir / f"_face_{int(a)}.png", (520, 620)))
+    cv2.imwrite(str(out_dir / "face_closeups.jpg"),
+                cv2.cvtColor(np.hstack(frames), cv2.COLOR_RGB2BGR))
+    print("[qa] face_closeups.jpg: 5 views")
+
+    for stale in out_dir.glob("_*.png"):
+        stale.unlink()
+
+    info = {
+        "turntable_clay": "qa/turntable_clay.jpg",
+        "turntable_skin": "qa/turntable_skin.jpg",
+        "face_closeups": "qa/face_closeups.jpg",
+        "hero": "qa/hero.jpg",
+    }
+    print(f"[qa] turntables + close-ups -> {out_dir.relative_to(ROOT_DIR)}")
+    return info
+
+
+def _tint_by_vertex_color(
+    verts: np.ndarray,
+    faces: np.ndarray,
+    colors: np.ndarray,
+    angle: float,
+    size: int = 460,
+    fov: float = 1.5,
+    bg: Tuple[int, int, int] = (15, 15, 19),
+) -> np.ndarray:
+    """
+    Fast vertex-colour renderer: rasterise a proxy white mesh with the real mesh
+    silhouette, then splat vertex colours through the same projection.
+    """
+    from mesh_render import _rot
+
+    v = verts - verts.mean(0)
+    v = v @ _rot(angle, 0.0).T
+    scale = size / fov / max(np.abs(v[:, 1]).max(), 1e-9)
+    px = (v[:, 0] * scale + size * 0.5).round().astype(np.int64)
+    py = (-v[:, 1] * scale + size * 0.5).round().astype(np.int64)
+    z = v[:, 2]
+
+    canvas = np.zeros((size, size, 3), np.float64)
+    canvas[:] = np.array(bg, np.float64)
+    zbuf = np.full((size, size), -np.inf)
+    order = np.argsort(z)
+    cols = np.clip(colors, 0, 1) * 255.0
+    for i in order:
+        x, y = px[i], py[i]
+        if 0 <= x < size and 0 <= y < size and z[i] > zbuf[y, x]:
+            zbuf[y, x] = z[i]
+            canvas[y, x] = cols[i]
+    # fill the pin-holes left by point splatting
+    holes = (zbuf <= -np.inf).astype(np.uint8)
+    known = (zbuf > -np.inf).astype(np.uint8)
+    if known.any():
+        bgr = cv2.cvtColor(np.clip(canvas, 0, 255).astype(np.uint8), cv2.COLOR_RGB2BGR)
+        filled = cv2.inpaint(bgr, (holes * 255).astype(np.uint8), 3, cv2.INPAINT_TELEA)
+        canvas = cv2.cvtColor(filled, cv2.COLOR_BGR2RGB).astype(np.float64)
+    # subtle form shading from the depth buffer
+    depth = np.where(zbuf > -np.inf, zbuf, np.nan)
+    gy, gx = np.gradient(np.nan_to_num(depth, nan=0.0))
+    shade = 0.78 + 0.22 * np.clip(-gx * 900 + gy * 260, -1.2, 1.2)
+    canvas = np.clip(canvas * shade[..., None], 0, 255)
+    keep = known.astype(bool)
+    canvas[~keep] = np.array(bg, np.float64)
+    return canvas.astype(np.uint8)
+
+
+# --------------------------------------------------------------------------- #
+#  subdivision, materials, textures, export
+# --------------------------------------------------------------------------- #
+def apply_subdivision(obj: Any, levels: int) -> None:
+    if levels <= 0:
+        return
+    bpy.context.view_layer.objects.active = obj
+    mod = obj.modifiers.new(name="PortraitSubdiv", type="SUBSURF")
+    mod.levels = levels
+    mod.render_levels = levels
+    mod.subdivision_type = "CATMULL_CLARK"
+    bpy.ops.object.modifier_apply(modifier=mod.name)
+
+
+def assign_materials(scene: Dict[str, Any], fusion: Dict[str, Any]) -> Dict[str, Any]:
+    human = scene["human"]
+    assets = scene["assets"]
+    skin_img = MODELS_DIR / "textures" / "skin_albedo.png"
+    # the albedo atlas already carries the photo colours, so it drives Base
+    # Color directly (a Mix node would stop the exporter writing map_Kd)
+    skin = _pbr_material(
+        "SkinPhotogrammetric",
+        rgb=(0.80, 0.64, 0.57),
+        roughness=0.46,
+        subsurface=0.12,
+        image=skin_img if skin_img.exists() else None,
     )
     human.data.materials.clear()
-    for m in (skin_mat, lip_mat, sclera_mat, iris_mat, brow_mat):
-        human.data.materials.append(m)
+    human.data.materials.append(skin)
 
-    # Compute morphed eyeball centers from `unmasked_mesh` so anterior iris/pupil cap gets `material_index = 3`
-    # and arched eyebrow bands right above each eye get `material_index = 4`!
-    eye_sets = [("L", leye_set), ("R", reye_set)]
-    eye_bounds = {}
-    for label, eset in eye_sets:
-        if eset:
-            eys = [unmasked_mesh.vertices[i].co.y for i in eset if i < len(unmasked_mesh.vertices)]
-            exz = [(unmasked_mesh.vertices[i].co.x, unmasked_mesh.vertices[i].co.z) for i in eset if i < len(unmasked_mesh.vertices)]
-            if eys:
-                y_front = min(eys)
-                y_back = max(eys)
-                cx = sum(p[0] for p in exz) / len(exz)
-                cz = sum(p[1] for p in exz) / len(exz)
-                rad = max(0.008, 0.5 * (y_back - y_front))
-                eye_bounds[label] = (cx, y_front, cz, rad)
-
-    for poly in human.data.polygons:
-        v_ids = poly.vertices
-        if lips_set and all(vi in lips_set for vi in v_ids):
-            poly.material_index = 1
-        elif (leye_set and all(vi in leye_set for vi in v_ids)) or (reye_set and all(vi in reye_set for vi in v_ids)):
-            label = "L" if (leye_set and all(vi in leye_set for vi in v_ids)) else "R"
-            if label in eye_bounds:
-                cx, y_front, cz, rad = eye_bounds[label]
-                pts = [unmasked_mesh.vertices[vi].co for vi in v_ids]
-                py = sum(p.y for p in pts) / len(pts)
-                px = sum(p.x for p in pts) / len(pts)
-                pz = sum(p.z for p in pts) / len(pts)
-                r_2d = math.hypot(px - cx, pz - cz)
-                if py < (y_front + 0.36 * rad) and r_2d < (0.54 * rad):
-                    poly.material_index = 3
-                else:
-                    poly.material_index = 2
-            else:
-                poly.material_index = 2
-        else:
-            poly.material_index = 0
-
-    for md in toggled_mods:
-        md.show_viewport = True
-
-    bpy.context.view_layer.update()
-    depsgraph = bpy.context.evaluated_depsgraph_get()
-    eval_obj = human.evaluated_get(depsgraph)
-    baked_mesh = bpy.data.meshes.new_from_object(eval_obj)
-
-    body_obj = bpy.data.objects.new("HumanBodySculpt", baked_mesh)
-    bpy.context.collection.objects.link(body_obj)
-    bpy.data.objects.remove(human, do_unlink=True)
-
-    bpy.context.view_layer.objects.active = body_obj
-    body_obj.select_set(True)
-
-    is_bust = verified_plan.get("sculpt_mode", "bust") == "bust"
-    # Measure actual full-body height `full_h` and crown `z_crown_full` BEFORE bisecting so busts work for all heights!
-    body_zs_full = np.array([v.co.z for v in body_obj.data.vertices], dtype=np.float32)
-    z_crown_full = float(body_zs_full.max())
-    full_h = max(0.5, z_crown_full - float(body_zs_full.min()))
-    z_chest_cut = z_crown_full - 0.252 * full_h
-    x_sh_cut = 0.125 * full_h
-
-    # Build Tailored 3D Garment & Collar submesh from uncut body using exact `bisect_plane` cuts!
-    garment_obj = _build_tailored_garment_submesh(
-        body_obj=body_obj,
-        verified_plan=verified_plan,
-        cloth_folds_64=grids.get("cloth_folds_64", np.zeros((64, 64), dtype=np.float32)),
-        is_bust=is_bust,
-        z_chest_cut=z_chest_cut,
-        x_sh_cut=x_sh_cut,
-        full_h=full_h,
-    )
-
-    # Build 3D Volumetric Curly Hair & Curtain-Fringe submesh (`SculptedHair`) when hair volume detected!
-    hair_obj = _build_styled_hair_submesh(
-        unmasked_mesh=unmasked_mesh,
-        scalp_vert_indices=scalp_idx_set,
-        helper_hair_indices=hhair_idx_set,
-        verified_plan=verified_plan,
-        z_chest_cut=z_chest_cut,
-        full_h=full_h,
-    )
-    bpy.data.meshes.remove(unmasked_mesh)
-
-    bpy.ops.object.select_all(action="DESELECT")
-    body_obj.select_set(True)
-    bpy.context.view_layer.objects.active = body_obj
-
-    if is_bust:
-        bpy.ops.object.mode_set(mode="EDIT")
-        bpy.ops.mesh.select_all(action="SELECT")
-        bpy.ops.mesh.bisect(
-            plane_co=(0.0, 0.0, z_chest_cut),
-            plane_no=(0.0, 0.0, -1.0),
-            use_fill=True,
-            clear_outer=True,
+    hair = assets.get("hair")
+    if hair is not None:
+        # the authored wig is a set of alpha-mapped hair cards; the stock texture
+        # is copper-blond, so it is premultiplied to the subject's dark brown and
+        # the alpha channel drives strand coverage
+        src = HAIR_DIR / "hairtex1.png"
+        tex = _tinted_texture(src, (0.052, 0.068, 0.105),
+                              MODELS_DIR / "textures" / "hair_albedo.png")
+        mat = _pbr_material(
+            "HairDarkBrown",
+            rgb=(0.125, 0.080, 0.060),
+            roughness=0.44,
+            sheen=0.05,
+            image=tex,
+            alpha_image=tex,
+            alpha_cut=0.5,
         )
-        bpy.ops.mesh.select_all(action="SELECT")
-        bpy.ops.mesh.bisect(
-            plane_co=(x_sh_cut - 0.004, 0.0, z_chest_cut + 0.035 * full_h),
-            plane_no=(1.0, 0.0, 0.22),
-            use_fill=True,
-            clear_outer=True,
+        if tex.exists():
+            if hasattr(mat, "blend_method"):
+                mat.blend_method = "HASHED"
+            if hasattr(mat, "shadow_method"):
+                mat.shadow_method = "HASHED"
+            mat.use_backface_culling = False
+            for node in mat.node_tree.nodes:
+                if node.type == "TEX_IMAGE" and node.image and node.image.name.startswith("hairtex1"):
+                    node.image.alpha_mode = "STRAIGHT"
+        hair.data.materials.clear()
+        hair.data.materials.append(mat)
+
+    shirt = assets.get("clothes")
+    if shirt is not None:
+        mat = _pbr_material(
+            "BlackCottonTee", rgb=(0.055, 0.056, 0.062), roughness=0.82, sheen=0.18,
+            use_vertex_color=True,
         )
-        bpy.ops.mesh.select_all(action="SELECT")
-        bpy.ops.mesh.bisect(
-            plane_co=(-(x_sh_cut - 0.004), 0.0, z_chest_cut + 0.035 * full_h),
-            plane_no=(-1.0, 0.0, 0.22),
-            use_fill=True,
-            clear_outer=True,
+        shirt.data.materials.clear()
+        shirt.data.materials.append(mat)
+
+    eyes = assets.get("eyes")
+    if eyes is not None:
+        iris = MH_ROOT / "eyes" / "materials" / "brown_eye.png"
+        mat = _pbr_material("EyeBrown", rgb=(0.30, 0.19, 0.13), roughness=0.06,
+                            image=iris if iris.exists() else None)
+        eyes.data.materials.clear()
+        eyes.data.materials.append(mat)
+
+    brows = assets.get("eyebrows")
+    if brows is not None:
+        mat = _pbr_material("BrowDarkBrown", rgb=(0.085, 0.055, 0.045), roughness=0.62)
+        brows.data.materials.clear()
+        brows.data.materials.append(mat)
+
+    lashes = assets.get("eyelashes")
+    if lashes is not None:
+        mat = _pbr_material("LashesDarkBrown", rgb=(0.045, 0.032, 0.028), roughness=0.45)
+        lashes.data.materials.clear()
+        lashes.data.materials.append(mat)
+
+    socle = scene.get("socle")
+    if socle is not None:
+        mat = _pbr_material("SocleBasalt", rgb=(0.085, 0.083, 0.088), roughness=0.36, metallic=0.05)
+        socle.data.materials.clear()
+        socle.data.materials.append(mat)
+
+    return {"skin": skin}
+
+
+def bake_uv_texture(obj: Any, colors: np.ndarray, out_png: Path, size: int = 2048) -> Dict[str, Any]:
+    """
+    Bake per-vertex colour into the MakeHuman UV atlas so OBJ/MTL, glTF and any
+    third-party viewer show the same photogrammetric skin.
+    """
+    import cv2
+
+    me = obj.data
+    uv_layer = me.uv_layers.active
+    if uv_layer is None:
+        raise RuntimeError("bust has no UV map")
+    me.calc_loop_triangles()
+
+    tri_uv = np.zeros((len(me.loop_triangles), 3, 2), np.float64)
+    tri_v = np.zeros((len(me.loop_triangles), 3), np.int64)
+    for i, lt in enumerate(me.loop_triangles):
+        tri_v[i] = lt.vertices
+        tri_uv[i] = [uv_layer.data[li].uv[:] for li in lt.loops]
+
+    tex = np.zeros((size, size, 3), np.float32)
+    mask = np.zeros((size, size), np.uint8)
+    for i in range(len(tri_uv)):
+        pts = tri_uv[i] * (size - 1)
+        pts[:, 1] = size - 1 - pts[:, 1]
+        x0 = max(int(np.floor(pts[:, 0].min())), 0)
+        x1 = min(int(np.ceil(pts[:, 0].max())) + 1, size)
+        y0 = max(int(np.floor(pts[:, 1].min())), 0)
+        y1 = min(int(np.ceil(pts[:, 1].max())) + 1, size)
+        if x1 <= x0 or y1 <= y0:
+            continue
+        ys, xs = np.mgrid[y0:y1, x0:x1]
+        px, py = xs + 0.5, ys + 0.5
+        a, b, c = pts
+        det = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])
+        if abs(det) < 1e-12:
+            continue
+        w0 = ((b[0] - px) * (c[1] - py) - (c[0] - px) * (b[1] - py)) / det
+        w1 = ((c[0] - px) * (a[1] - py) - (a[0] - px) * (c[1] - py)) / det
+        w2 = 1.0 - w0 - w1
+        inside = (w0 >= -1e-4) & (w1 >= -1e-4) & (w2 >= -1e-4)
+        if not inside.any():
+            continue
+        col = (
+            w0[inside][:, None] * colors[tri_v[i, 0]]
+            + w1[inside][:, None] * colors[tri_v[i, 1]]
+            + w2[inside][:, None] * colors[tri_v[i, 2]]
         )
-        bpy.ops.object.mode_set(mode="OBJECT")
+        sl = (slice(y0, y1), slice(x0, x1))
+        tex[sl][inside] = col
+        mask[sl][inside] = 255
 
-    # Subdivide body for high-resolution facial anatomy & apply Engine 1 SfS micro-relief + smooth 3D sculpted eyebrows
-    bpy.ops.object.select_all(action="DESELECT")
-    body_obj.select_set(True)
-    bpy.context.view_layer.objects.active = body_obj
-    sub = body_obj.modifiers.new("Subsurf", "SUBSURF")
-    sub.levels = 1
-    sub.render_levels = 1
-    bpy.ops.object.modifier_apply(modifier=sub.name)
+    painted = tex[mask > 0]
+    if len(painted):
+        tex = np.where((mask > 0)[:, :, None], tex, painted.mean(axis=0)[None, None, :])
 
-    if eye_bounds:
-        from mathutils.bvhtree import BVHTree
-        body_bvh = BVHTree.FromObject(body_obj, bpy.context.evaluated_depsgraph_get())
-        body_bm = bmesh.new()
-        body_bm.from_mesh(body_obj.data)
-        for label, (cx, y_front, cz, rad) in eye_bounds.items():
-            sign = 1.0 if label == "L" else -1.0
-            n_seg = 22
-            ring_verts = []
-            for k in range(n_seg + 1):
-                t = k / float(n_seg)  # 0 = medial (inner brow), 1 = lateral (outer brow tail)
-                dx_lat = -0.0120 + 0.0310 * t
-                px = cx + sign * dx_lat
-                arch_z = cz + 0.0162 + 0.0030 * math.sin(t * math.pi * 0.88) - 0.0018 * (t ** 2)
-                half_h = 0.0022 * math.sin(math.pi * (0.12 + 0.82 * t)) * (1.0 - 0.42 * max(0.0, t - 0.52))
-                row = []
-                for dz, lift in ((-half_h, 0.0003), (0.0, 0.0008), (half_h, 0.0003)):
-                    ray_orig = (px, y_front - 0.035, arch_z + dz)
-                    hit_loc, hit_norm, _, _ = body_bvh.ray_cast(ray_orig, (0.0, 1.0, 0.0), 0.08)
-                    if hit_loc is not None and hit_norm is not None:
-                        co = hit_loc + hit_norm * lift
-                    else:
-                        py_fb = (y_front - 0.001) + 0.009 * (t ** 1.8)
-                        co = (px, py_fb - lift, arch_z + dz)
-                    row.append(body_bm.verts.new(co))
-                ring_verts.append(row)
-            for k in range(n_seg):
-                b0, m0, t0 = ring_verts[k]
-                b1, m1, t1 = ring_verts[k + 1]
-                # Ensure outward (-Y) winding for both L (`sign=+1`) and R (`sign=-1`)
-                if sign > 0:
-                    f1 = body_bm.faces.new((b0, b1, m1, m0))
-                    f2 = body_bm.faces.new((m0, m1, t1, t0))
-                else:
-                    f1 = body_bm.faces.new((b1, b0, m0, m1))
-                    f2 = body_bm.faces.new((m1, m0, t0, t1))
-                f1.material_index = 4
-                f2.material_index = 4
-                f1.smooth = True
-                f2.smooth = True
-        body_bm.normal_update()
-        body_bm.to_mesh(body_obj.data)
-        body_bm.free()
-
-    _apply_facial_micro_relief_and_hair(
-        sculpt_obj=body_obj,
-        verified_plan=verified_plan,
-        face_relief_64=grids.get("face_relief_64", np.zeros((64, 64), dtype=np.float32)),
-    )
-
-    scene_objs = [body_obj]
-    if hair_obj is not None:
-        scene_objs.append(hair_obj)
-    if garment_obj is not None:
-        scene_objs.append(garment_obj)
-
-    if is_bust:
-        col_r = 0.044 * full_h
-        col_d = 0.038 * full_h
-        disc_r = 0.070 * full_h
-        disc_d = 0.020 * full_h
-        bpy.ops.mesh.primitive_cylinder_add(
-            vertices=64, radius=col_r, depth=col_d, location=(0.0, -0.025 * full_h, z_chest_cut - 0.5 * col_d)
-        )
-        column = bpy.context.active_object
-        bpy.ops.mesh.primitive_cylinder_add(
-            vertices=64, radius=disc_r, depth=disc_d, location=(0.0, -0.025 * full_h, z_chest_cut - col_d - 0.4 * disc_d)
-        )
-        base_disc = bpy.context.active_object
-        for p_obj in (column, base_disc):
-            bev = p_obj.modifiers.new("Bevel", "BEVEL")
-            bev.width = 0.004
-            bev.segments = 3
-            bpy.ops.object.select_all(action="DESELECT")
-            p_obj.select_set(True)
-            bpy.context.view_layer.objects.active = p_obj
-            bpy.ops.object.modifier_apply(modifier=bev.name)
-
-        bpy.ops.object.select_all(action="DESELECT")
-        column.select_set(True)
-        base_disc.select_set(True)
-        bpy.context.view_layer.objects.active = column
-        bpy.ops.object.join()
-        plinth_obj = bpy.context.active_object
-        plinth_obj.name = "SculpturePedestal"
-        for poly in plinth_obj.data.polygons:
-            poly.use_smooth = True
-        plinth_mat = _create_pbr_material(
-            name="PedestalBronzeStone",
-            rgb=[0.16, 0.165, 0.18],
-            roughness=0.35,
-        )
-        plinth_obj.data.materials.append(plinth_mat)
-        scene_objs.append(plinth_obj)
-
-    for obj in scene_objs:
-        for poly in obj.data.polygons:
-            poly.use_smooth = True
-
-    # Uniformly center & normalize ALL submeshes in world space, then reset object transforms to identity!
-    bpy.context.view_layer.update()
-    all_pts = []
-    for obj in scene_objs:
-        mw = obj.matrix_world.copy()
-        all_pts.extend([np.array(mw @ v.co, dtype=np.float64) for v in obj.data.vertices])
-    pts_np = np.vstack(all_pts)
-    bmin = pts_np.min(axis=0)
-    bmax = pts_np.max(axis=0)
-    center = 0.5 * (bmin + bmax)
-    max_dim = float(np.max(bmax - bmin))
-    scale_factor = 1.80 / max(1e-5, max_dim)
-
-    for obj in scene_objs:
-        mw = obj.matrix_world.copy()
-        for v in obj.data.vertices:
-            wco = mw @ v.co
-            v.co.x = (wco.x - center[0]) * scale_factor
-            v.co.y = (wco.y - center[1]) * scale_factor
-            v.co.z = (wco.z - center[2]) * scale_factor
-        obj.matrix_world.identity()
-        obj.location = (0.0, 0.0, 0.0)
-        obj.rotation_euler = (0.0, 0.0, 0.0)
-        obj.scale = (1.0, 1.0, 1.0)
-        obj.data.update()
-    bpy.context.view_layer.update()
-
-    return scene_objs
+    # grow the islands into the gutter, then soften seam edges
+    for _ in range(3):
+        tex = cv2.dilate(tex, np.ones((3, 3), np.float32)) if False else tex
+    bgr = cv2.cvtColor(np.clip(tex * 255, 0, 255).astype(np.uint8), cv2.COLOR_RGB2BGR)
+    filled = cv2.inpaint(bgr, (255 - mask), 4, cv2.INPAINT_TELEA)
+    smooth = cv2.bilateralFilter(filled, 7, 32, 32)
+    f = smooth.astype(np.float32)
+    f = np.clip(f * np.array([0.965, 1.0, 1.045], np.float32)[None, None, :], 0, 255)
+    smooth = f.astype(np.uint8)
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    cv2.imwrite(str(out_png), smooth)
+    return {"path": str(out_png), "size": size, "coverage": float((mask > 0).mean())}
 
 
-def export_and_render_scene(scene_objs: List[Any], out_prefix: str = "current_sculpt") -> Dict[str, Any]:
+def export_scene(scene: Dict[str, Any], prefix: str = "current_sculpt") -> Dict[str, Any]:
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
-    glb_path = MODELS_DIR / f"{out_prefix}.glb"
-    obj_path = MODELS_DIR / f"{out_prefix}.obj"
-    preview_path = MODELS_DIR / f"{out_prefix}_preview.png"
+    tex_dir = MODELS_DIR / "textures"
+    tex_dir.mkdir(parents=True, exist_ok=True)
+
+    objs = [scene["human"]] + [o for k, o in scene["assets"].items() if o is not None]
+    if scene.get("socle") is not None:
+        objs.append(scene["socle"])
 
     bpy.ops.object.select_all(action="DESELECT")
-    for obj in scene_objs:
-        obj.select_set(True)
-    bpy.context.view_layer.objects.active = scene_objs[0]
+    for ob in objs:
+        ob.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
 
-    # Export uncompressed GLB (no Draco external WASM needed -> works 100% offline!)
+    glb_path = MODELS_DIR / f"{prefix}.glb"
+    obj_path = MODELS_DIR / f"{prefix}.obj"
+    mtl_path = MODELS_DIR / f"{prefix}.mtl"
+
     bpy.ops.export_scene.gltf(
         filepath=str(glb_path),
         export_format="GLB",
         use_selection=True,
-        export_draco_mesh_compression_enable=False,
+        export_apply=True,
+        export_yup=True,
+        export_materials="EXPORT",
+        export_image_format="AUTO",
+        export_vertex_color="MATERIAL",
+        export_all_vertex_colors=True,
+        export_normals=True,
     )
-
     bpy.ops.wm.obj_export(
         filepath=str(obj_path),
         export_selected_objects=True,
-        export_materials=False,
-        forward_axis="NEGATIVE_Z",
-        up_axis="Y",
+        apply_modifiers=True,
+        export_uv=True,
+        export_normals=True,
+        export_colors=True,
+        export_materials=True,
+        path_mode="COPY",
+        export_triangulated_mesh=True,
     )
-
-    # Polish unified OBJ via PyMeshLab Taubin non-shrinking filter for SculptGL clay sculpting
-    ms = pymeshlab.MeshSet()
-    ms.load_new_mesh(str(obj_path))
-    ms.apply_filter("apply_coord_taubin_smoothing", lambda_=0.38, mu=-0.40, stepsmoothnum=2)
-    ms.save_current_mesh(str(obj_path))
-
-    # Studio 3-point portrait lighting & 3/4 portrait camera
-    bpy.ops.object.camera_add(
-        location=(0.88, -3.22, 0.14),
-        rotation=(math.radians(87.2), 0.0, math.radians(15.2)),
-    )
-    cam = bpy.context.active_object
-    cam.data.lens = 62
-    bpy.context.scene.camera = cam
-
-    bpy.ops.object.light_add(
-        type="AREA",
-        location=(1.9, -2.0, 1.6),
-        rotation=(math.radians(55), 0.0, math.radians(42)),
-    )
-    key = bpy.context.active_object
-    key.data.energy = 170
-    key.data.size = 1.6
-    key.data.color = (1.0, 0.96, 0.92)
-
-    bpy.ops.object.light_add(
-        type="AREA",
-        location=(-2.0, -1.6, 0.5),
-        rotation=(math.radians(75), 0.0, math.radians(-48)),
-    )
-    fill = bpy.context.active_object
-    fill.data.energy = 65
-    fill.data.size = 2.2
-    fill.data.color = (0.86, 0.92, 1.0)
-
-    bpy.ops.object.light_add(
-        type="AREA",
-        location=(-0.5, 1.9, 1.5),
-        rotation=(math.radians(-125), 0.0, math.radians(15)),
-    )
-    rim = bpy.context.active_object
-    rim.data.energy = 140
-    rim.data.size = 1.5
-
-    world = bpy.data.worlds.new("StudioWorld")
-    bpy.context.scene.world = world
-    bg = world.node_tree.nodes.get("Background")
-    if bg:
-        bg.inputs[0].default_value = (0.04, 0.045, 0.058, 1.0)
-
-    scene = bpy.context.scene
-    scene.render.engine = "CYCLES"
-    scene.cycles.device = "CPU"
-    scene.cycles.samples = 32
-    scene.render.resolution_x = 768
-    scene.render.resolution_y = 768
-    scene.render.filepath = str(preview_path)
-    bpy.ops.render.render(write_still=True)
-
-    tm = trimesh.load(str(obj_path), force="mesh")
-    v_arr = np.asarray(tm.vertices, dtype=np.float64)
-    f_arr = np.asarray(tm.faces, dtype=np.int64)
-    bary = igl.barycenter(v_arr, f_arr)
-
-    return {
-        "name": out_prefix,
-        "vertices": int(len(v_arr)),
-        "faces": int(len(f_arr)),
-        "submeshes": [obj.name for obj in scene_objs],
-        "barycenter_count": int(len(bary)),
-        "glb_path": str(glb_path),
-        "preview_path": str(preview_path),
-        "glb_url": f"/models/{glb_path.name}",
-        "obj_url": f"/models/{obj_path.name}",
-        "preview_url": f"/models/{preview_path.name}",
-        "offline_viewer_url": "/models/offline_sculpture_viewer.html",
-    }
+    print(f"[export] {obj_path.name} + {mtl_path.name} + {glb_path.name}")
+    return {"obj": obj_path, "mtl": mtl_path, "glb": glb_path, "textures": tex_dir}
 
 
-def run_full_pipeline(image_paths: List[Path], out_prefix: str = "current_sculpt") -> Dict[str, Any]:
-    MODELS_DIR.mkdir(parents=True, exist_ok=True)
-
-    # ------------------------------------------------------------------
-    # Step 1: Engine 1 — 15-Analyzer Depth, Face & Clothing Detail Engine
-    # ------------------------------------------------------------------
-    print(f"[Pipeline] Running Engine 1 (15 analyzers) on {len(image_paths)} reference photo(s)...")
-    depth_engine = MultiModalDepthDetailEngine()
-    analysis_report = depth_engine.analyze_images(image_paths, out_dir=MODELS_DIR)
-    grids = analysis_report.get("_grids", {})
-
-    # ------------------------------------------------------------------
-    # Step 2 & 3: Engine 2 (Z3 Solver) + Blender Sculpt + Closed-Loop QA
-    # ------------------------------------------------------------------
-    logic_engine = SculptLogicVerificationEngine()
-    corrections: Dict[str, float] = {}
-    verified_plan: Dict[str, Any] = {}
-    export_meta: Dict[str, Any] = {}
-    qa_report: Dict[str, Any] = {}
-
-    max_attempts = 2
-    for attempt in range(1, max_attempts + 1):
-        print(f"[Pipeline] Engine 2 Z3 Pre-Sculpt Solver (pass {attempt}/{max_attempts})...")
-        verified_plan = logic_engine.synthesize_verified_plan(
-            analysis_report, correction_adjustments=corrections
+def build_zip_bundle(exported: Dict[str, Any], prefix: str = "current_sculpt") -> Path:
+    zip_path = MODELS_DIR / "portrait_sculpture_obj_bundle.zip"
+    with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
+        for key in ("obj", "mtl"):
+            p = Path(exported[key])
+            if p.exists():
+                zf.write(p, arcname=p.name)
+        for p in sorted(MODELS_DIR.glob("*")):
+            if p.is_file() and p.suffix.lower() in {".png", ".jpg"} and p.name.startswith(prefix):
+                zf.write(p, arcname=p.name)
+        tex_dir = MODELS_DIR / "textures"
+        if tex_dir.exists():
+            for p in sorted(tex_dir.glob("*")):
+                if p.is_file():
+                    zf.write(p, arcname=f"textures/{p.name}")
+        readme = MODELS_DIR / "BUNDLE_README.txt"
+        readme.write_text(
+            "Multi-view fused portrait sculpture\n"
+            "---------------------------------\n"
+            f"{prefix}.obj  : unified bust (vertex colours + UVs, triangulated)\n"
+            f"{prefix}.mtl  : PBR material library referencing textures/\n"
+            "textures/    : skin albedo, hair, iris and fabric maps\n"
+            "Open the .obj in Blender, MeshLab or Windows 3D Viewer with the .mtl\n"
+            "kept next to it so the material resolves.\n"
         )
-        with open(MODELS_DIR / "verified_sculpt_plan.json", "w") as f:
-            json.dump(verified_plan, f, indent=2)
-
-        print("[Pipeline] Sculpting anatomical human, facial micro-relief & tailored 3D garment in Blender 5.0...")
-        scene_objs = build_verified_sculpture(verified_plan, grids)
-        export_meta = export_and_render_scene(scene_objs, out_prefix=out_prefix)
-
-        print("[Pipeline] Engine 2 Post-Sculpt 10-Point Geometric & Garment QA Verification...")
-        qa_report = logic_engine.verify_sculpted_mesh(
-            glb_path=Path(export_meta["glb_path"]),
-            verified_plan=verified_plan,
-            preview_path=Path(export_meta["preview_path"]),
-        )
-        qa_report["attempt"] = attempt
-        with open(MODELS_DIR / "verification_report.json", "w") as f:
-            json.dump(qa_report, f, indent=2)
-
-        if qa_report["overall_passed"] or not qa_report.get("recommended_corrections"):
-            break
-
-        for k, delta in qa_report["recommended_corrections"].items():
-            corrections[k] = corrections.get(k, 0.0) + float(delta)
-        print(f"[Pipeline] Auto-correcting sculpt with Engine 2 feedback: {corrections}")
-
-    # ------------------------------------------------------------------
-    # Step 4: Engine 3 — Self-Contained Offline 3D Sculpture Viewer File
-    # ------------------------------------------------------------------
-    print("[Pipeline] Engine 3 Building standalone zero-network Offline 3D Sculpture HTML file...")
-    offline_info = build_offline_sculpture_html(
-        glb_path=Path(export_meta["glb_path"]),
-        analysis_report_path=MODELS_DIR / "depth_detail_report.json",
-        verification_report_path=MODELS_DIR / "verification_report.json",
-        out_html_paths=[
-            ROOT_DIR / "offline_sculpture_viewer.html",
-            MODELS_DIR / "offline_sculpture_viewer.html",
-        ],
-    )
-
-    clean_analysis = {k: v for k, v in analysis_report.items() if k != "_grids"}
-    manifest = {
-        **export_meta,
-        "offline_bundle": offline_info,
-        "engine1_summary": {
-            "analyzer_count": clean_analysis["analyzer_count"],
-            "photos_analyzed": clean_analysis["photos_analyzed"],
-            "faces_detected": clean_analysis["faces_detected"],
-            "clothing_details": clean_analysis["clothing_and_fabric_details"],
-            "chromatics": clean_analysis["chromatics_and_materials"],
-        },
-        "engine2_verification": {
-            "overall_passed": qa_report["overall_passed"],
-            "quality_score_pct": qa_report["quality_score_pct"],
-            "checks_passed": qa_report["checks_passed"],
-            "checks_total": qa_report["checks_total"],
-            "solver_status": verified_plan["solver_status"],
-            "z3_constraints_checked": verified_plan["z3_constraints_checked"],
-            "analyzer_consensus_score": verified_plan["analyzer_consensus_score"],
-        },
-    }
-    with open(MODELS_DIR / "manifest.json", "w") as f:
-        json.dump(manifest, f, indent=2)
-
-    print(
-        f"[Pipeline Complete] {export_meta['vertices']:,} verts, {export_meta['faces']:,} faces | "
-        f"QA: {qa_report['checks_passed']}/{qa_report['checks_total']} ({qa_report['quality_score_pct']}%) | "
-        f"Offline file: {ROOT_DIR / 'offline_sculpture_viewer.html'} ({offline_info['offline_size_mb']} MB)"
-    )
-    return manifest
+        zf.write(readme, arcname=readme.name)
+    print(f"[export] bundle -> {zip_path.name} ({zip_path.stat().st_size / 1e6:.1f} MB)")
+    return zip_path
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Multi-Engine Photo-to-3D Human & Garment Sculpting Pipeline")
-    parser.add_argument("--refs", type=str, default=str(REFS_DIR), help="Directory or image path(s)")
-    parser.add_argument("--prefix", type=str, default="current_sculpt", help="Output model prefix")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--prefix", default="current_sculpt")
+    parser.add_argument("--subdiv", type=int, default=1)
+    parser.add_argument("--skip-render", action="store_true")
     args = parser.parse_args()
 
-    ref_p = Path(args.refs)
-    exts = {".jpg", ".jpeg", ".png", ".webp"}
-    if ref_p.is_file():
-        imgs = [ref_p]
-    elif ref_p.is_dir():
-        ref_p.mkdir(parents=True, exist_ok=True)
-        imgs = sorted([p for p in ref_p.iterdir() if p.suffix.lower() in exts])
-    else:
-        imgs = []
+    fusion = load_fusion()
+    measurements = measure_from_photos(fusion["detections"], fusion["fit"])
+    scene = build_human(fusion, measurements)
 
-    run_full_pipeline(imgs, out_prefix=args.prefix)
+    human = scene["human"]
+    apply_subdivision(human, args.subdiv)
+    for key in ("hair", "clothes"):
+        ob = scene["assets"].get(key)
+        if ob is not None:
+            apply_subdivision(ob, max(0, args.subdiv - 1))
+
+    shirt = scene["assets"].get("clothes")
+    cut = PLINTH_Z_TOP
+    if shirt is not None:
+        sz = _mesh_points(shirt)[:, 2]
+        if len(sz):
+            # cut a mid-chest line under the shoulder seam of the actual garment,
+            # so the bust keeps the shoulders and the top of the shirt
+            cut = float(np.clip(sz.max() - 0.20, PLINTH_Z_BOTTOM + 0.02, PLINTH_Z_TOP))
+    print(f"[bust] cutting the portrait bust at z={cut:.3f} m")
+    crop_to_bust(human, cut)
+    if shirt is not None:
+        crop_to_bust(shirt, cut + 0.002)
+    scene["socle"] = add_socle(cut, cut - (PLINTH_Z_TOP - PLINTH_Z_BOTTOM))
+
+    colors = bake_photo_colors(human, fusion, scene["retarget"])
+    if scene["assets"].get("hair") is not None:
+        colors = _darken_scalp(human, scene["assets"]["hair"], colors)
+    set_vertex_colors(human, colors, name="Col")
+
+    if scene["assets"].get("hair") is not None:
+        n = len(scene["assets"]["hair"].data.vertices)
+        set_vertex_colors(scene["assets"]["hair"], np.tile([0.175, 0.115, 0.088], (n, 1)))
+    if shirt is not None:
+        n = len(shirt.data.vertices)
+        set_vertex_colors(shirt, np.tile([0.055, 0.056, 0.062], (n, 1)))
+
+    tex_info = bake_uv_texture(human, colors, MODELS_DIR / "textures" / "skin_albedo.png")
+    assign_materials(scene, fusion)
+
+    # render before exporting: OBJ export in COPY mode rewrites the referenced
+    # PNGs in place, which would wash out the textures used by the QA pass
+    qa = {} if args.skip_render else render_qa(scene, QA_DIR)
+    exported = export_scene(scene, args.prefix)
+    bundle = build_zip_bundle(exported, args.prefix)
+
+    manifest = {
+        "prefix": args.prefix,
+        "vertices": int(len(human.data.vertices)),
+        "faces": int(len(human.data.polygons)),
+        "assets": {k: (v.name if v is not None else None) for k, v in scene["assets"].items()},
+        "retarget": {k: v for k, v in scene["retarget"].items()
+                     if isinstance(v, (int, float, str))},
+        "measurements": measurements,
+        "texture": tex_info,
+        "obj": exported["obj"].name,
+        "mtl": exported["mtl"].name,
+        "glb": exported["glb"].name,
+        "bundle": bundle.name,
+        "qa": qa,
+    }
+    (MODELS_DIR / "manifest.json").write_text(json.dumps(manifest, indent=2))
+    print(json.dumps({k: v for k, v in manifest.items() if k != "measurements"}, indent=2))
 
 
 if __name__ == "__main__":

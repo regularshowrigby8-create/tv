@@ -1,0 +1,1406 @@
+{
+  "sculpting_100": [
+    {
+      "full_name": "islandmed/SculptForge",
+      "stars": 852,
+      "language": "C++",
+      "description": "Free, open-source 3D sculpting for Windows, macOS, Linux and Android (early): dense meshes, remeshing, painting, built-in AI (image/text to ",
+      "url": "https://github.com/islandmed/SculptForge"
+    },
+    {
+      "full_name": "marmelab/sculpt-3D",
+      "stars": 52,
+      "language": "TypeScript",
+      "description": "A browser-based 3D sculpting application built with React and Three.js, offering real-time mesh manipulation and sculpting tools similar to ",
+      "url": "https://github.com/marmelab/sculpt-3D"
+    },
+    {
+      "full_name": "crisprintsstuff/OxyBrush",
+      "stars": 41,
+      "language": "Rust",
+      "description": "Open-source digital sculpting app in Rust \u2014 sculpt 3D models like digital clay. Windows, Linux and MacOS.",
+      "url": "https://github.com/crisprintsstuff/OxyBrush"
+    },
+    {
+      "full_name": "soubhiksanyal/SCULPT_release",
+      "stars": 19,
+      "language": "Python",
+      "description": "Official codebase for the SCULPT paper published in CVPR 2024",
+      "url": "https://github.com/soubhiksanyal/SCULPT_release"
+    },
+    {
+      "full_name": "J4m1ns/Editable-Motion-Paths",
+      "stars": 14,
+      "language": "Python",
+      "description": "Edit animation like a mesh, right in Blender's 3D view: motion paths you can grab, sculpt and retime. Free add-on for Blender 4.4+",
+      "url": "https://github.com/J4m1ns/Editable-Motion-Paths"
+    },
+    {
+      "full_name": "peer2p/mesheditor",
+      "stars": 13,
+      "language": "TypeScript",
+      "description": "Mesh Editor is a free, open-source 3D modeling studio to create, edit, sculpt, retopologize and optimize 3D assets with optional AI assistan",
+      "url": "https://github.com/peer2p/mesheditor"
+    },
+    {
+      "full_name": "SKBv0/ComfyUI_SculptCanvas",
+      "stars": 7,
+      "language": "JavaScript",
+      "description": "Sculpt 3D meshes directly in the ComfyUI. Ten brushes, OBJ/FBX/GLB/glTF import, OBJ/GLB/STL export and a preview image.",
+      "url": "https://github.com/SKBv0/ComfyUI_SculptCanvas"
+    },
+    {
+      "full_name": "facebookresearch/pifuhd",
+      "stars": 9711,
+      "language": "Python",
+      "description": "High-Resolution 3D Human Digitization from A Single Image.",
+      "url": "https://github.com/facebookresearch/pifuhd"
+    },
+    {
+      "full_name": "facebookresearch/DensePose",
+      "stars": 7257,
+      "language": "Jupyter Notebook",
+      "description": "A real-time approach for mapping all human pixels of 2D RGB images to a 3D surface-based model of the body",
+      "url": "https://github.com/facebookresearch/DensePose"
+    },
+    {
+      "full_name": "fudan-generative-vision/champ",
+      "stars": 4265,
+      "language": "Python",
+      "description": "[ECCV 2024] Champ: Controllable and Consistent Human Image Animation with 3D Parametric Guidance",
+      "url": "https://github.com/fudan-generative-vision/champ"
+    },
+    {
+      "full_name": "facebookresearch/VideoPose3D",
+      "stars": 4067,
+      "language": "Python",
+      "description": "Efficient 3D human pose estimation in video using 2D keypoint trajectories",
+      "url": "https://github.com/facebookresearch/VideoPose3D"
+    },
+    {
+      "full_name": "thebuggeddev/anatomy",
+      "stars": 3975,
+      "language": "TypeScript",
+      "description": "An interactive 3D human anatomy explorer built using threejs with GPT 5.6 Sol",
+      "url": "https://github.com/thebuggeddev/anatomy"
+    },
+    {
+      "full_name": "vladmandic/human",
+      "stars": 3414,
+      "language": "HTML",
+      "description": "Human: AI-powered 3D Face Detection & Rotation Tracking, Face Description & Recognition, Body Pose Tracking, 3D Hand & Finger Tracking, Iris",
+      "url": "https://github.com/vladmandic/human"
+    },
+    {
+      "full_name": "Tencent-Hunyuan/HY-Motion-1.0",
+      "stars": 2740,
+      "language": "Python",
+      "description": "HY-Motion model for 3D human motion or 3D character animation generation. ",
+      "url": "https://github.com/Tencent-Hunyuan/HY-Motion-1.0"
+    },
+    {
+      "full_name": "MaxLiu22/Motion2MixamoRig",
+      "stars": 2245,
+      "language": "Python",
+      "description": "Retarget human motion from video to an Adobe Mixamo-rigged 3D character.",
+      "url": "https://github.com/MaxLiu22/Motion2MixamoRig"
+    },
+    {
+      "full_name": "weihaox/awesome-digital-human",
+      "stars": 2005,
+      "language": null,
+      "description": "Digital Human Resource: 2D/3D/4D Human Modeling, Avatar Generation & Animation, Clothed People Digitalization, Virtual Try-On, etc.",
+      "url": "https://github.com/weihaox/awesome-digital-human"
+    },
+    {
+      "full_name": "MaliosDark/wifi-3d-fusion",
+      "stars": 1773,
+      "language": "Python",
+      "description": "WiFi-3D-Fusion is an open-source research project that leverages WiFi CSI signals and deep learning to estimate 3D human pose, fusing wirele",
+      "url": "https://github.com/MaliosDark/wifi-3d-fusion"
+    },
+    {
+      "full_name": "jeffffffli/HybrIK",
+      "stars": 1637,
+      "language": "Python",
+      "description": "Official code of \"HybrIK: A Hybrid Analytical-Neural Inverse Kinematics Solution for 3D Human Pose and Shape Estimation\", CVPR 2021",
+      "url": "https://github.com/jeffffffli/HybrIK"
+    },
+    {
+      "full_name": "EricGuo5513/HumanML3D",
+      "stars": 1579,
+      "language": "Python",
+      "description": "HumanML3D: A large and diverse 3d human motion-language dataset.",
+      "url": "https://github.com/EricGuo5513/HumanML3D"
+    },
+    {
+      "full_name": "una-dinosauria/3d-pose-baseline",
+      "stars": 1467,
+      "language": "Python",
+      "description": "A simple baseline for 3d human pose estimation in tensorflow. Presented at ICCV 17.",
+      "url": "https://github.com/una-dinosauria/3d-pose-baseline"
+    },
+    {
+      "full_name": "open-mmlab/mmhuman3d",
+      "stars": 1434,
+      "language": "Python",
+      "description": "OpenMMLab 3D Human Parametric Model Toolbox and Benchmark",
+      "url": "https://github.com/open-mmlab/mmhuman3d"
+    },
+    {
+      "full_name": "EricGuo5513/momask-codes",
+      "stars": 1361,
+      "language": "Python",
+      "description": "Official implementation of \"MoMask: Generative Masked Modeling of 3D Human Motions (CVPR2024)\"",
+      "url": "https://github.com/EricGuo5513/momask-codes"
+    },
+    {
+      "full_name": "karfly/learnable-triangulation-pytorch",
+      "stars": 1134,
+      "language": "Python",
+      "description": "This repository is an official PyTorch implementation of the paper \"Learnable Triangulation of Human Pose\" (ICCV 2019, oral). Proposed metho",
+      "url": "https://github.com/karfly/learnable-triangulation-pytorch"
+    },
+    {
+      "full_name": "FORTH-ModelBasedTracker/MocapNET",
+      "stars": 957,
+      "language": "C++",
+      "description": "A real-time method that estimates the 3D human pose directly in the popular Bio Vision Hierarchy (BVH) format, given estimations of the 2D b",
+      "url": "https://github.com/FORTH-ModelBasedTracker/MocapNET"
+    },
+    {
+      "full_name": "rlczddl/awesome-3d-human-reconstruction",
+      "stars": 948,
+      "language": null,
+      "description": "",
+      "url": "https://github.com/rlczddl/awesome-3d-human-reconstruction"
+    },
+    {
+      "full_name": "facebookresearch/MHR",
+      "stars": 928,
+      "language": "Python",
+      "description": "Momentum Human Rig is an anatomically-inspired parametric full-body digital human model developed at Meta. It includes: A parametric body sk",
+      "url": "https://github.com/facebookresearch/MHR"
+    },
+    {
+      "full_name": "IDEA-Research/Motion-X",
+      "stars": 908,
+      "language": "Python",
+      "description": "[NeurIPS 2023] Official implementation of the paper \"Motion-X: A Large-scale 3D Expressive Whole-body Human Motion Dataset\"",
+      "url": "https://github.com/IDEA-Research/Motion-X"
+    },
+    {
+      "full_name": "nkolot/SPIN",
+      "stars": 890,
+      "language": "Python",
+      "description": "Repository for the paper \"Learning to Reconstruct 3D Human Pose and Shape via Model-fitting in the Loop\"",
+      "url": "https://github.com/nkolot/SPIN"
+    },
+    {
+      "full_name": "mks0601/I2L-MeshNet_RELEASE",
+      "stars": 738,
+      "language": "Python",
+      "description": "Official PyTorch implementation of \"I2L-MeshNet: Image-to-Lixel Prediction Network for Accurate 3D Human Pose and Mesh Estimation from a Sin",
+      "url": "https://github.com/mks0601/I2L-MeshNet_RELEASE"
+    },
+    {
+      "full_name": "aigc3d/LHM-plusplus",
+      "stars": 733,
+      "language": "Python",
+      "description": "LHM++: An Efficient Large Human Reconstruction Model for Pose-free Images to 3D",
+      "url": "https://github.com/aigc3d/LHM-plusplus"
+    },
+    {
+      "full_name": "hongsukchoi/Pose2Mesh_RELEASE",
+      "stars": 729,
+      "language": "Python",
+      "description": "Official Pytorch implementation of \"Pose2Mesh: Graph Convolutional Network for 3D Human Pose and Mesh Recovery from a 2D Human Pose\", ECCV 2",
+      "url": "https://github.com/hongsukchoi/Pose2Mesh_RELEASE"
+    },
+    {
+      "full_name": "EricGuo5513/text-to-motion",
+      "stars": 727,
+      "language": "Python",
+      "description": "Official implementation for \"Generating Diverse and Natural 3D Human Motions from Texts (CVPR2022).\"",
+      "url": "https://github.com/EricGuo5513/text-to-motion"
+    },
+    {
+      "full_name": "NVlabs/GEM-X",
+      "stars": 692,
+      "language": "Python",
+      "description": "Monocular whole-body 3D human pose estimation using the SOMA body model",
+      "url": "https://github.com/NVlabs/GEM-X"
+    },
+    {
+      "full_name": "Daniil-Osokin/lightweight-human-pose-estimation-3d-demo.pytorch",
+      "stars": 687,
+      "language": "Python",
+      "description": "Real-time 3D multi-person pose estimation demo in PyTorch. OpenVINO backend can be used for fast inference on CPU.",
+      "url": "https://github.com/Daniil-Osokin/lightweight-human-pose-estimation-3d-demo.pytorch"
+    },
+    {
+      "full_name": "akanazawa/human_dynamics",
+      "stars": 658,
+      "language": "Python",
+      "description": "Project for paper \"Learning 3D Human Dynamics from Video\"",
+      "url": "https://github.com/akanazawa/human_dynamics"
+    },
+    {
+      "full_name": "HongwenZhang/PyMAF",
+      "stars": 654,
+      "language": "Python",
+      "description": "[ICCV 2021, Oral] PyMAF: 3D Human Pose and Shape Regression with Pyramidal Mesh Alignment Feedback Loop",
+      "url": "https://github.com/HongwenZhang/PyMAF"
+    },
+    {
+      "full_name": "yufu-wang/tram",
+      "stars": 650,
+      "language": "Python",
+      "description": "TRAM: Global Trajectory and Motion of 3D Humans from in-the-wild Videos",
+      "url": "https://github.com/yufu-wang/tram"
+    },
+    {
+      "full_name": "aipixel/GPS-Gaussian",
+      "stars": 633,
+      "language": "Python",
+      "description": "[CVPR 2024 Highlight] The official repo for \u201cGPS-Gaussian: Generalizable Pixel-wise 3D Gaussian Splatting for Real-time Human Novel View Syn",
+      "url": "https://github.com/aipixel/GPS-Gaussian"
+    },
+    {
+      "full_name": "xingyizhou/pytorch-pose-hg-3d",
+      "stars": 610,
+      "language": "Python",
+      "description": "PyTorch implementation for 3D human pose estimation",
+      "url": "https://github.com/xingyizhou/pytorch-pose-hg-3d"
+    },
+    {
+      "full_name": "mkocabas/EpipolarPose",
+      "stars": 610,
+      "language": "Jupyter Notebook",
+      "description": "Self-Supervised Learning of 3D Human Pose using Multi-view Geometry (CVPR2019)",
+      "url": "https://github.com/mkocabas/EpipolarPose"
+    },
+    {
+      "full_name": "aipixel/GaussianAvatar",
+      "stars": 609,
+      "language": "Python",
+      "description": "[CVPR 2024] The official repo for \"GaussianAvatar: Towards Realistic Human Avatar Modeling from a Single Video via Animatable 3D Gaussians\"",
+      "url": "https://github.com/aipixel/GaussianAvatar"
+    },
+    {
+      "full_name": "Vegetebird/MHFormer",
+      "stars": 608,
+      "language": "Python",
+      "description": "[CVPR 2022] MHFormer: Multi-Hypothesis Transformer for 3D Human Pose Estimation",
+      "url": "https://github.com/Vegetebird/MHFormer"
+    },
+    {
+      "full_name": "godotengine/godot",
+      "stars": 121665,
+      "language": "C++",
+      "description": "Godot Engine \u2013 Multi-platform 2D and 3D game engine",
+      "url": "https://github.com/godotengine/godot"
+    },
+    {
+      "full_name": "mrdoob/three.js",
+      "stars": 120576,
+      "language": "JavaScript",
+      "description": "JavaScript 3D Library.",
+      "url": "https://github.com/mrdoob/three.js"
+    },
+    {
+      "full_name": "bilawalsidhu/gods-eye-view",
+      "stars": 68402,
+      "language": "JavaScript",
+      "description": "God's Eye View: a spy satellite simulator in your browser, except the data is real. Live open source spatial intelligence on a photorealisti",
+      "url": "https://github.com/bilawalsidhu/gods-eye-view"
+    },
+    {
+      "full_name": "DavidHDev/react-bits",
+      "stars": 53669,
+      "language": "JavaScript",
+      "description": "The largest open-source library of animated, interactive, and customizable React & Next.js components for building standout web products and",
+      "url": "https://github.com/DavidHDev/react-bits"
+    },
+    {
+      "full_name": "ahujasid/mcp-for-blender",
+      "stars": 37705,
+      "language": "Python",
+      "description": "Community plugin to control Blender 3D with any LLM of your choice. Not affiliated with the official Blender Foundation.",
+      "url": "https://github.com/ahujasid/mcp-for-blender"
+    },
+    {
+      "full_name": "FreeCAD/FreeCAD",
+      "stars": 36238,
+      "language": "C++",
+      "description": "Official source code of FreeCAD, a free and opensource multiplatform 3D parametric modeler.",
+      "url": "https://github.com/FreeCAD/FreeCAD"
+    },
+    {
+      "full_name": "pmndrs/react-three-fiber",
+      "stars": 34196,
+      "language": "TypeScript",
+      "description": "\ud83c\udde8\ud83c\udded A React renderer for Three.js",
+      "url": "https://github.com/pmndrs/react-three-fiber"
+    },
+    {
+      "full_name": "wheresryan22/anatomy",
+      "stars": 30708,
+      "language": "JavaScript",
+      "description": "An agent skill for creating detailed, interactive isometric illustrations of real-world machines and complex systems. Generates polished SVG",
+      "url": "https://github.com/wheresryan22/anatomy"
+    },
+    {
+      "full_name": "deepinsight/insightface",
+      "stars": 30380,
+      "language": "Python",
+      "description": "State-of-the-art 2D and 3D Face Analysis Project",
+      "url": "https://github.com/deepinsight/insightface"
+    },
+    {
+      "full_name": "4ian/GDevelop",
+      "stars": 29730,
+      "language": "JavaScript",
+      "description": "\ud83c\udfae Open-source, cross-platform 2D/3D/multiplayer game engine designed for everyone.",
+      "url": "https://github.com/4ian/GDevelop"
+    },
+    {
+      "full_name": "Dujltqzv/Some-Many-Books",
+      "stars": 27011,
+      "language": null,
+      "description": "\u4e2a\u4eba\u6536\u85cf\u4e66\u7c4d\u5217\u8868\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000\u3000",
+      "url": "https://github.com/Dujltqzv/Some-Many-Books"
+    },
+    {
+      "full_name": "BabylonJS/Babylon.js",
+      "stars": 26603,
+      "language": "TypeScript",
+      "description": "Babylon.js is a powerful, beautiful, simple, and open game and rendering engine packed into a friendly JavaScript framework.",
+      "url": "https://github.com/BabylonJS/Babylon.js"
+    },
+    {
+      "full_name": "pascalorg/editor",
+      "stars": 26050,
+      "language": "TypeScript",
+      "description": "Open-source 3D architecture software for AECO, scan-to-BIM. Agent-friendly, browser-first, MCP, CLI.",
+      "url": "https://github.com/pascalorg/editor"
+    },
+    {
+      "full_name": "libgdx/libgdx",
+      "stars": 25601,
+      "language": "Java",
+      "description": "Desktop/Android/HTML5/iOS Java game development framework",
+      "url": "https://github.com/libgdx/libgdx"
+    },
+    {
+      "full_name": "lvgl/lvgl",
+      "stars": 25346,
+      "language": "C",
+      "description": "A free and full-featured embedded UI library for small MCUs and 3D-capable MPUs. Use it directly in C, or go declarative with LVGL XML for A",
+      "url": "https://github.com/lvgl/lvgl"
+    },
+    {
+      "full_name": "graphdeco-inria/gaussian-splatting",
+      "stars": 24670,
+      "language": "Python",
+      "description": "Original reference implementation of \"3D Gaussian Splatting for Real-Time Radiance Field Rendering\"",
+      "url": "https://github.com/graphdeco-inria/gaussian-splatting"
+    },
+    {
+      "full_name": "ssloy/tinyrenderer",
+      "stars": 24612,
+      "language": "C++",
+      "description": "A brief computer graphics / rendering course",
+      "url": "https://github.com/ssloy/tinyrenderer"
+    },
+    {
+      "full_name": "blender/blender",
+      "stars": 23199,
+      "language": "C++",
+      "description": "Official mirror of Blender",
+      "url": "https://github.com/blender/blender"
+    },
+    {
+      "full_name": "img2threejs/img2threejs",
+      "stars": 22839,
+      "language": "Python",
+      "description": "Rebuild the object in a reference image as a code-only, procedural, quality-gated, animation-ready Three.js model. Token-efficient image-to-",
+      "url": "https://github.com/img2threejs/img2threejs"
+    },
+    {
+      "full_name": "tangency-labs/solidcraft",
+      "stars": 20271,
+      "language": "Rust",
+      "description": "SolidCraft: an open-source parametric 3D CAD application built in pure Rust. Desktop, web, and automation through MCP.",
+      "url": "https://github.com/tangency-labs/solidcraft"
+    },
+    {
+      "full_name": "lettier/3d-game-shaders-for-beginners",
+      "stars": 20208,
+      "language": "C++",
+      "description": "\ud83c\udfae A step-by-step guide to implementing SSAO, depth of field, lighting, normal mapping, and more for your 3D game.",
+      "url": "https://github.com/lettier/3d-game-shaders-for-beginners"
+    },
+    {
+      "full_name": "Robbyant/lingbot-map",
+      "stars": 19566,
+      "language": "Python",
+      "description": "[ECCV 2026 Best Paper Award Candidate] LingBot-Map: Geometric Context Transformer for Streaming 3D Reconstruction",
+      "url": "https://github.com/Robbyant/lingbot-map"
+    },
+    {
+      "full_name": "bgstaal/multipleWindow3dScene",
+      "stars": 18893,
+      "language": "JavaScript",
+      "description": "A quick example of how one can \"synchronize\" a 3d scene across multiple windows using three.js and localStorage",
+      "url": "https://github.com/bgstaal/multipleWindow3dScene"
+    },
+    {
+      "full_name": "aframevr/aframe",
+      "stars": 17739,
+      "language": "JavaScript",
+      "description": ":a: Web framework for building virtual reality experiences.",
+      "url": "https://github.com/aframevr/aframe"
+    },
+    {
+      "full_name": "MarlinFirmware/Marlin",
+      "stars": 17705,
+      "language": "C++",
+      "description": "Marlin is a firmware for RepRap 3D printers optimized for both 8 and 32 bit microcontrollers.  Marlin supports all common platforms.   Many ",
+      "url": "https://github.com/MarlinFirmware/Marlin"
+    },
+    {
+      "full_name": "cvat-ai/cvat",
+      "stars": 17266,
+      "language": "Python",
+      "description": "CVAT is a leading data annotation platform for image, video, audio, and 3D datasets. It offers open-source, cloud, and enterprise products, ",
+      "url": "https://github.com/cvat-ai/cvat"
+    },
+    {
+      "full_name": "OrcaSlicer/OrcaSlicer",
+      "stars": 16801,
+      "language": "C++",
+      "description": "G-code generator for 3D printers (Bambu, Prusa, Voron, VzBot, RatRig, Creality, etc.)",
+      "url": "https://github.com/OrcaSlicer/OrcaSlicer"
+    },
+    {
+      "full_name": "CesiumGS/cesium",
+      "stars": 16024,
+      "language": "JavaScript",
+      "description": "An open-source JavaScript library for world-class 3D globes and maps :earth_americas:",
+      "url": "https://github.com/CesiumGS/cesium"
+    },
+    {
+      "full_name": "Tencent-Hunyuan/Hunyuan3D-2",
+      "stars": 15696,
+      "language": "Python",
+      "description": "High-Resolution 3D Assets Generation with Large Scale Hunyuan3D Diffusion Models.",
+      "url": "https://github.com/Tencent-Hunyuan/Hunyuan3D-2"
+    },
+    {
+      "full_name": "MonoGame/MonoGame",
+      "stars": 14706,
+      "language": "C#",
+      "description": "One framework for creating powerful cross-platform games.",
+      "url": "https://github.com/MonoGame/MonoGame"
+    },
+    {
+      "full_name": "microsoft/TRELLIS",
+      "stars": 14494,
+      "language": "Python",
+      "description": "Official repo for paper \"Structured 3D Latents for Scalable and Versatile 3D Generation\" (CVPR'25 Spotlight).",
+      "url": "https://github.com/microsoft/TRELLIS"
+    },
+    {
+      "full_name": "isl-org/Open3D",
+      "stars": 14300,
+      "language": "C++",
+      "description": "Open3D: A Modern Library for 3D Data Processing",
+      "url": "https://github.com/isl-org/Open3D"
+    },
+    {
+      "full_name": "OpenTalker/SadTalker",
+      "stars": 14237,
+      "language": "Python",
+      "description": "[CVPR 2023] SadTalker\uff1aLearning Realistic 3D Motion Coefficients for Stylized Audio-Driven Single Image Talking Face Animation",
+      "url": "https://github.com/OpenTalker/SadTalker"
+    },
+    {
+      "full_name": "xszyou/Fay",
+      "stars": 13672,
+      "language": "Python",
+      "description": "fay\u662f\u4e00\u4e2a\u5e2e\u52a9\u6570\u5b57\u4eba\uff082.5d\u30013d\u3001\u79fb\u52a8\u3001pc\u3001\u7f51\u9875\uff09\u6216\u5927\u8bed\u8a00\u6a21\u578b\uff08openai\u517c\u5bb9\u3001deepseek\uff09\u8fde\u901a\u4e1a\u52a1\u7cfb\u7edf\u7684agent\u6846\u67b6\u3002",
+      "url": "https://github.com/xszyou/Fay"
+    },
+    {
+      "full_name": "microsoft/TRELLIS.2",
+      "stars": 13486,
+      "language": "Python",
+      "description": "Native and Compact Structured Latents for 3D Generation",
+      "url": "https://github.com/microsoft/TRELLIS.2"
+    },
+    {
+      "full_name": "lucasdevit0/Point-Cloud-Mesh-Generation",
+      "stars": 8,
+      "language": "Python",
+      "description": "Gets a point cloud from a 3D scan generated on an Iphone13 using Polycam, and creates a mesh surface using the Poisson's surface reconstruct",
+      "url": "https://github.com/lucasdevit0/Point-Cloud-Mesh-Generation"
+    },
+    {
+      "full_name": "VeronikaBabii/PointCloudToMesh",
+      "stars": 7,
+      "language": "Python",
+      "description": "Scripts to obtain object's 3D model from structured point cloud via Poisson/BPA surface reconstruction algorithms in Python and C++.",
+      "url": "https://github.com/VeronikaBabii/PointCloudToMesh"
+    },
+    {
+      "full_name": "AndyoyoZ/cloud2mesh",
+      "stars": 3,
+      "language": "C++",
+      "description": "Poisson surface reconstruction",
+      "url": "https://github.com/AndyoyoZ/cloud2mesh"
+    },
+    {
+      "full_name": "kshitijshresth/2D-to-Mesh",
+      "stars": 2,
+      "language": "Python",
+      "description": "A 3D reconstruction pipeline that takes a 2D image to a production ready 3D mesh. Predicts depth via MiDaS,  projects pixels into 3D space, ",
+      "url": "https://github.com/kshitijshresth/2D-to-Mesh"
+    },
+    {
+      "full_name": "adityapatel149/Image2PointCloud",
+      "stars": 2,
+      "language": "Jupyter Notebook",
+      "description": "Generate 3D point clouds and meshes from 2D images without depth data. Developed a 3D CV pipeline to generate point clouds and meshes withou",
+      "url": "https://github.com/adityapatel149/Image2PointCloud"
+    },
+    {
+      "full_name": "Suvroneel/Forma-3D-Vision-Engine",
+      "stars": 1,
+      "language": "Python",
+      "description": "Converts 2D photos into 3D meshes using monocular depth estimation and Poisson surface reconstruction",
+      "url": "https://github.com/Suvroneel/Forma-3D-Vision-Engine"
+    },
+    {
+      "full_name": "adricostas/FaceMVS-Reconstruction",
+      "stars": 1,
+      "language": "Python",
+      "description": "FaceMVS-Reconstruction is a 3D reconstruction pipeline designed to transform video files or image sequences of human heads into 3D meshes. T",
+      "url": "https://github.com/adricostas/FaceMVS-Reconstruction"
+    },
+    {
+      "full_name": "blainebehen/Head-Scanning",
+      "stars": 1,
+      "language": "Python",
+      "description": "Multi-pose point cloud capture merged via homogeneous transforms, statistically denoised, base-filled, and meshed with Poisson surface recon",
+      "url": "https://github.com/blainebehen/Head-Scanning"
+    },
+    {
+      "full_name": "JacobGroover/Single-Image-to-3D",
+      "stars": 1,
+      "language": "Python",
+      "description": "Reconstruct a 3D mesh from a single image: monocular depth estimation, point-cloud back-projection, and Poisson surface reconstruction. Furt",
+      "url": "https://github.com/JacobGroover/Single-Image-to-3D"
+    },
+    {
+      "full_name": "ZAINAFATHIMA946/Computer-Vision-Poisson-Surface-Reconstruction",
+      "stars": 0,
+      "language": "Jupyter Notebook",
+      "description": "Implementation of 3D shape reconstruction using Poisson Surface Reconstruction in Python with Open3D, NumPy, and Matplotlib. Includes synthe",
+      "url": "https://github.com/ZAINAFATHIMA946/Computer-Vision-Poisson-Surface-Reconstruction"
+    },
+    {
+      "full_name": "soasmi/3D_Reconstruction",
+      "stars": 0,
+      "language": null,
+      "description": "This script loads, cleans, and processes a point cloud, then reconstructs a high-quality 3D mesh using Poisson surface reconstruction. It al",
+      "url": "https://github.com/soasmi/3D_Reconstruction"
+    },
+    {
+      "full_name": "youssef51-dotcom/ObjectReconstructionProject",
+      "stars": 0,
+      "language": "Python",
+      "description": "This repository implements a 3D reconstruction pipeline using COLMAP for Structure-from-Motion (SfM) and Poisson surface reconstruction for ",
+      "url": "https://github.com/youssef51-dotcom/ObjectReconstructionProject"
+    },
+    {
+      "full_name": "HabibAYED/-3D-Mesh-Reconstruction-from-RGB-D-Images",
+      "stars": 0,
+      "language": "Python",
+      "description": "The repository contains the full source code for the 3D mesh reconstruction pipeline from RGB-D images. The main script (reconstruct.py) imp",
+      "url": "https://github.com/HabibAYED/-3D-Mesh-Reconstruction-from-RGB-D-Images"
+    },
+    {
+      "full_name": "nermadie/3DMesh",
+      "stars": 0,
+      "language": "Jupyter Notebook",
+      "description": "A comprehensive implementation and comparison of surface triangulation methods, progressing from basic 2D techniques to state-of-the-art 3D ",
+      "url": "https://github.com/nermadie/3DMesh"
+    },
+    {
+      "full_name": "n0tScherz0/Monocular23D",
+      "stars": 0,
+      "language": "Python",
+      "description": "A monocular 2D-to-3D reconstruction pipeline that transforms a single RGB image into metric depth, a colored point cloud, and a reconstructe",
+      "url": "https://github.com/n0tScherz0/Monocular23D"
+    },
+    {
+      "full_name": "ivaaneoski/imageTo3D",
+      "stars": 0,
+      "language": "Python",
+      "description": "A local, CPU-optimized CLI tool that converts a single 2D image into textured 3D meshes (GLB/OBJ) and point clouds (PLY) using Depth Anythin",
+      "url": "https://github.com/ivaaneoski/imageTo3D"
+    },
+    {
+      "full_name": "ANSUMITRA/2D_sketch_to_3D_model_pipeline",
+      "stars": 0,
+      "language": "Python",
+      "description": "# Image to 3D Mesh \u2013 Single Photo to 3D Model  Convert a single 2D image into a colored 3D mesh using monocular depth estimation.  **Pipelin",
+      "url": "https://github.com/ANSUMITRA/2D_sketch_to_3D_model_pipeline"
+    },
+    {
+      "full_name": "newmedia-centre/cloudcompare-automation",
+      "stars": 0,
+      "language": "Go",
+      "description": "Used for batch loading point cloud LAS files to Cloud Compare to compute normals, and use Poisson Surface Reconstruction to create meshes an",
+      "url": "https://github.com/newmedia-centre/cloudcompare-automation"
+    },
+    {
+      "full_name": "AnnemSony/IECO",
+      "stars": 0,
+      "language": "Jupyter Notebook",
+      "description": "Identify roof planes from aerial images using advanced computer vision techniques. YOLO was used for detection, ensuring accurate localizati",
+      "url": "https://github.com/AnnemSony/IECO"
+    },
+    {
+      "full_name": "cnr-isti-vclab/meshlab",
+      "stars": 5953,
+      "language": "C++",
+      "description": "The open source mesh processing system",
+      "url": "https://github.com/cnr-isti-vclab/meshlab"
+    },
+    {
+      "full_name": "pyvista/pyvista",
+      "stars": 3902,
+      "language": "Python",
+      "description": "3D visualization and mesh analysis for science and engineering",
+      "url": "https://github.com/pyvista/pyvista"
+    },
+    {
+      "full_name": "mikedh/trimesh",
+      "stars": 3748,
+      "language": "Python",
+      "description": "Python library for loading and using triangular meshes.",
+      "url": "https://github.com/mikedh/trimesh"
+    },
+    {
+      "full_name": "isl-org/Open3D-ML",
+      "stars": 2372,
+      "language": "Python",
+      "description": "An extension of Open3D to address 3D Machine Learning tasks",
+      "url": "https://github.com/isl-org/Open3D-ML"
+    }
+  ],
+  "facial_100": [
+    {
+      "full_name": "yfeng95/PRNet",
+      "stars": 5026,
+      "language": "Python",
+      "description": "Joint 3D Face Reconstruction and Dense Alignment with Position Map Regression Network (ECCV 2018)",
+      "url": "https://github.com/yfeng95/PRNet"
+    },
+    {
+      "full_name": "AaronJackson/vrn",
+      "stars": 4522,
+      "language": "MATLAB",
+      "description": ":man:  Code for \"Large Pose 3D Face Reconstruction from a Single Image via Direct Volumetric CNN Regression\"",
+      "url": "https://github.com/AaronJackson/vrn"
+    },
+    {
+      "full_name": "yfeng95/DECA",
+      "stars": 2546,
+      "language": "Python",
+      "description": "DECA: Detailed Expression Capture and Animation (SIGGRAPH 2021)",
+      "url": "https://github.com/yfeng95/DECA"
+    },
+    {
+      "full_name": "microsoft/Deep3DFaceReconstruction",
+      "stars": 2358,
+      "language": "Python",
+      "description": "Accurate 3D Face Reconstruction with Weakly-Supervised Learning: From Single Image to Image Set (CVPRW 2019)",
+      "url": "https://github.com/microsoft/Deep3DFaceReconstruction"
+    },
+    {
+      "full_name": "sicxu/Deep3DFaceRecon_pytorch",
+      "stars": 1913,
+      "language": "Python",
+      "description": "Accurate 3D Face Reconstruction with Weakly-Supervised Learning: From Single Image to Image Set (CVPRW 2019). A PyTorch implementation.",
+      "url": "https://github.com/sicxu/Deep3DFaceRecon_pytorch"
+    },
+    {
+      "full_name": "radekd91/emoca",
+      "stars": 866,
+      "language": "Python",
+      "description": "Official repository accompanying a CVPR 2022 paper EMOCA: Emotion Driven Monocular Face Capture And Animation. EMOCA takes a single image of",
+      "url": "https://github.com/radekd91/emoca"
+    },
+    {
+      "full_name": "abdallahdib/NextFace",
+      "stars": 826,
+      "language": "Jupyter Notebook",
+      "description": "A high-fidelity 3D face reconstruction library from monocular RGB image(s)",
+      "url": "https://github.com/abdallahdib/NextFace"
+    },
+    {
+      "full_name": "patrikhuber/4dface",
+      "stars": 812,
+      "language": "C++",
+      "description": "Real-time 3D face tracking and reconstruction from 2D video",
+      "url": "https://github.com/patrikhuber/4dface"
+    },
+    {
+      "full_name": "anhttran/extreme_3d_faces",
+      "stars": 807,
+      "language": "C++",
+      "description": "Extreme 3D Face Reconstruction: Looking Past Occlusions",
+      "url": "https://github.com/anhttran/extreme_3d_faces"
+    },
+    {
+      "full_name": "barisgecer/GANFit",
+      "stars": 652,
+      "language": "Python",
+      "description": "Project Page of 'GANFIT: Generative Adversarial Network Fitting for High Fidelity 3D Face Reconstruction' [CVPR2019]",
+      "url": "https://github.com/barisgecer/GANFit"
+    },
+    {
+      "full_name": "perarnia/blam",
+      "stars": 643,
+      "language": "Python",
+      "description": "\ud83d\udea8 No longer maintained. Check out fSpy instead \ud83d\udea8 A camera and projector calibration toolkit for Blender that also does automatic 3D reconstr",
+      "url": "https://github.com/perarnia/blam"
+    },
+    {
+      "full_name": "weijielyu/FaceLift",
+      "stars": 588,
+      "language": "Python",
+      "description": "[ICCV 2025] FaceLift: Learning Generalizable Single Image 3D Face Reconstruction from Synthetic Heads",
+      "url": "https://github.com/weijielyu/FaceLift"
+    },
+    {
+      "full_name": "SimonGiebenhain/pixel3dmm",
+      "stars": 547,
+      "language": "Python",
+      "description": "[Official Code] Pixel3DMM: Versatile Screen-Space Priors for Single-Image 3D Face Reconstruction",
+      "url": "https://github.com/SimonGiebenhain/pixel3dmm"
+    },
+    {
+      "full_name": "csbhr/FFHQ-UV",
+      "stars": 539,
+      "language": "Python",
+      "description": "The official repository of our CVPR2023 paper \"FFHQ-UV: Normalized Facial UV-Texture Dataset for 3D Face Reconstruction\".",
+      "url": "https://github.com/csbhr/FFHQ-UV"
+    },
+    {
+      "full_name": "Juyong/CaricatureFace",
+      "stars": 517,
+      "language": "Python",
+      "description": "The source code for paper \"Landmark Detection and 3D Face Reconstruction for Caricature using a Nonlinear Parametric Model\".",
+      "url": "https://github.com/Juyong/CaricatureFace"
+    },
+    {
+      "full_name": "XgTu/2DASL",
+      "stars": 468,
+      "language": "MATLAB",
+      "description": "The code (pytorch for testing & matlab for 3D plot and evaluation) for our project: Joint 3D Face Reconstruction and Dense Face Alignment fr",
+      "url": "https://github.com/XgTu/2DASL"
+    },
+    {
+      "full_name": "FuxiCV/3D-Face-GCNs",
+      "stars": 402,
+      "language": "Python",
+      "description": "Towards High-Fidelity 3D Face Reconstruction from In-the-Wild Images Using Graph Convolutional Networks, CVPR 2020",
+      "url": "https://github.com/FuxiCV/3D-Face-GCNs"
+    },
+    {
+      "full_name": "punkhooren/FaceReconstruction",
+      "stars": 396,
+      "language": "Makefile",
+      "description": "Facial Landmark Detection and head pose compute use dlib, Real time Face Reconstruction use 3D Morphable Face Model fitting",
+      "url": "https://github.com/punkhooren/FaceReconstruction"
+    },
+    {
+      "full_name": "AaronJackson/vrn-docker",
+      "stars": 380,
+      "language": "Lua",
+      "description": ":whale: Docker files for Large Pose 3D Face Reconstruction from a Single Image via Direct Volumetric CNN Regression ",
+      "url": "https://github.com/AaronJackson/vrn-docker"
+    },
+    {
+      "full_name": "jiaxiangshang/MGCNet",
+      "stars": 352,
+      "language": "Python",
+      "description": "Self-Supervised Monocular 3D Face Reconstruction by Occlusion-Aware Multi-view Geometry Consistency[ECCV 2020]",
+      "url": "https://github.com/jiaxiangshang/MGCNet"
+    },
+    {
+      "full_name": "filby89/spectre",
+      "stars": 311,
+      "language": "Python",
+      "description": "Official Pytorch Implementation of SPECTRE: Visual Speech-Aware Perceptual 3D Facial Expression Reconstruction from Videos",
+      "url": "https://github.com/filby89/spectre"
+    },
+    {
+      "full_name": "czh-98/REALY",
+      "stars": 273,
+      "language": "Python",
+      "description": "REALY: Rethinking the Evaluation of 3D Face Reconstruction (ECCV 2022)",
+      "url": "https://github.com/czh-98/REALY"
+    },
+    {
+      "full_name": "yfeng95/DELTA",
+      "stars": 271,
+      "language": "Python",
+      "description": "Learning Disentangled Avatars with Hybrid 3D Representations. (Face, Body, Hair and Clothing)",
+      "url": "https://github.com/yfeng95/DELTA"
+    },
+    {
+      "full_name": "czh-98/3D-face-reconstruction-paper-list",
+      "stars": 194,
+      "language": null,
+      "description": "paper list of some 3D face reconstruction",
+      "url": "https://github.com/czh-98/3D-face-reconstruction-paper-list"
+    },
+    {
+      "full_name": "MiniAiLive/FaceLivenessDetection-Android",
+      "stars": 189,
+      "language": "Java",
+      "description": "3D Passive Face Liveness Detection! Supports Face Detection, Face Matching, Face Analysis, Face Sentiment, Face Alignment, Face Identificati",
+      "url": "https://github.com/MiniAiLive/FaceLivenessDetection-Android"
+    },
+    {
+      "full_name": "TencentYoutuResearch/3DFaceReconstruction-LAP",
+      "stars": 162,
+      "language": "Python",
+      "description": "The code of paper 'Learning to Aggregate and Personalize 3D Face from In-the-Wild Photo Collection'",
+      "url": "https://github.com/TencentYoutuResearch/3DFaceReconstruction-LAP"
+    },
+    {
+      "full_name": "marcalcarazf/realtime-2D-to-3D-faces",
+      "stars": 144,
+      "language": "Python",
+      "description": "Reconstructing real-time 3D faces from 2D images using deep learning.",
+      "url": "https://github.com/marcalcarazf/realtime-2D-to-3D-faces"
+    },
+    {
+      "full_name": "zqbai-jeremy/INORig",
+      "stars": 143,
+      "language": "Python",
+      "description": "Source code for CVPR 2021 paper \"Riggable 3D Face Reconstruction via In-Network Optimization\"",
+      "url": "https://github.com/zqbai-jeremy/INORig"
+    },
+    {
+      "full_name": "MCG-NJU/SADRNet",
+      "stars": 130,
+      "language": "Python",
+      "description": "[TIP 2021] SADRNet: Self-Aligned Dual Face Regression Networks for Robust 3D Dense Face Alignment and Reconstruction",
+      "url": "https://github.com/MCG-NJU/SADRNet"
+    },
+    {
+      "full_name": "xiaoxingzeng/DF2Net",
+      "stars": 123,
+      "language": "Python",
+      "description": "DF2Net: A Dense-Fine-Finer Network for Detailed 3D Face Reconstruction",
+      "url": "https://github.com/xiaoxingzeng/DF2Net"
+    },
+    {
+      "full_name": "soubhiksanyal/now_evaluation",
+      "stars": 119,
+      "language": "Python",
+      "description": "This is the official repository for evaluation on the NoW Benchmark Dataset. The goal of the NoW benchmark is to introduce a standard evalua",
+      "url": "https://github.com/soubhiksanyal/now_evaluation"
+    },
+    {
+      "full_name": "XiangyuZhu-open/Beyond3DMM",
+      "stars": 108,
+      "language": "Python",
+      "description": "Beyond 3DMM Space: Towards Fine-grained 3D Face Reconstruction, ECCV, 2020",
+      "url": "https://github.com/XiangyuZhu-open/Beyond3DMM"
+    },
+    {
+      "full_name": "HRLTY/DenseFace3D",
+      "stars": 91,
+      "language": "C++",
+      "description": "a software for the reconstruction of a real-time 3D face model from a monocular camera.",
+      "url": "https://github.com/HRLTY/DenseFace3D"
+    },
+    {
+      "full_name": "amadeuzou/vrn-pytorch",
+      "stars": 82,
+      "language": "Jupyter Notebook",
+      "description": "PyTorch Code for \"Large Pose 3D Face Reconstruction from a Single Image via Direct Volumetric CNN Regression\"",
+      "url": "https://github.com/amadeuzou/vrn-pytorch"
+    },
+    {
+      "full_name": "neycyanshi/InfiniTAM_ios",
+      "stars": 78,
+      "language": "C++",
+      "description": "Real-time face/body 3D reconstruction on iOS using TrueDepth camera",
+      "url": "https://github.com/neycyanshi/InfiniTAM_ios"
+    },
+    {
+      "full_name": "Rubikplayer/flame-fitting",
+      "stars": 826,
+      "language": "Python",
+      "description": "Example code for the FLAME 3D head model. The code demonstrates how to sample 3D heads from the model, fit the model to 3D keypoints and 3D ",
+      "url": "https://github.com/Rubikplayer/flame-fitting"
+    },
+    {
+      "full_name": "TimoBolkart/FLAME-Universe",
+      "stars": 726,
+      "language": null,
+      "description": "Summary of publicly available ressources such as code, datasets, and scientific papers for the FLAME 3D head model",
+      "url": "https://github.com/TimoBolkart/FLAME-Universe"
+    },
+    {
+      "full_name": "TimoBolkart/TF_FLAME",
+      "stars": 494,
+      "language": "Python",
+      "description": "Tensorflow framework for the FLAME 3D head model. The code demonstrates how to sample 3D heads from the model, fit the model to 2D or 3D key",
+      "url": "https://github.com/TimoBolkart/TF_FLAME"
+    },
+    {
+      "full_name": "cnawale/3D-Face-Reconstruction",
+      "stars": 7,
+      "language": "Python",
+      "description": "A Django Web Application that creates a Human 3D Head model or animation based on input image or video. Makes use of DECA and FLAME Model to",
+      "url": "https://github.com/cnawale/3D-Face-Reconstruction"
+    },
+    {
+      "full_name": "anu-rrn1/Audio-Driven-3D-Talking-Head-Video",
+      "stars": 0,
+      "language": "HTML",
+      "description": "\ud83c\udfa5\ud83d\udd0a Audio-driven 3D talking head: fits FLAME to a face mesh and a few photos, then turns any speech recording into a relightable 3D Gaussian ",
+      "url": "https://github.com/anu-rrn1/Audio-Driven-3D-Talking-Head-Video"
+    },
+    {
+      "full_name": "Lotargo/3D_Face_Reconstruction",
+      "stars": 0,
+      "language": "Python",
+      "description": "Research prototype for reconstructing web-ready 3D head meshes from smartphone photos, with DECA and FLAME integration, mesh diagnostics, OB",
+      "url": "https://github.com/Lotargo/3D_Face_Reconstruction"
+    },
+    {
+      "full_name": "hacksider/Deep-Live-Cam",
+      "stars": 99341,
+      "language": "Python",
+      "description": "real time face swap and one-click video deepfake with only a single image",
+      "url": "https://github.com/hacksider/Deep-Live-Cam"
+    },
+    {
+      "full_name": "deepfakes/faceswap",
+      "stars": 57650,
+      "language": "Python",
+      "description": "Deepfakes Software For All",
+      "url": "https://github.com/deepfakes/faceswap"
+    },
+    {
+      "full_name": "ageitgey/face_recognition",
+      "stars": 56927,
+      "language": "Python",
+      "description": "The world's simplest facial recognition api for Python and the command line",
+      "url": "https://github.com/ageitgey/face_recognition"
+    },
+    {
+      "full_name": "TencentARC/GFPGAN",
+      "stars": 37727,
+      "language": "Python",
+      "description": "GFPGAN aims at developing Practical Algorithms for Real-world Face Restoration.",
+      "url": "https://github.com/TencentARC/GFPGAN"
+    },
+    {
+      "full_name": "huggingface/agents-course",
+      "stars": 36014,
+      "language": "MDX",
+      "description": "This repository contains the Hugging Face Agents Course. ",
+      "url": "https://github.com/huggingface/agents-course"
+    },
+    {
+      "full_name": "CMU-Perceptual-Computing-Lab/openpose",
+      "stars": 34645,
+      "language": "C++",
+      "description": "OpenPose: Real-time multi-person keypoint detection library for body, face, hands, and foot estimation",
+      "url": "https://github.com/CMU-Perceptual-Computing-Lab/openpose"
+    },
+    {
+      "full_name": "hypit-ai/hypit",
+      "stars": 32671,
+      "language": "TypeScript",
+      "description": "Clone any viral video with AI agents. Not just a script, the whole workflow: swap the face, the words, the B-roll, ship 100 variants in one ",
+      "url": "https://github.com/hypit-ai/hypit"
+    },
+    {
+      "full_name": "iperov/DeepFaceLive",
+      "stars": 31015,
+      "language": "Python",
+      "description": "Real-time face swap for PC streaming or video calls",
+      "url": "https://github.com/iperov/DeepFaceLive"
+    },
+    {
+      "full_name": "facefusion/facefusion",
+      "stars": 30985,
+      "language": "Python",
+      "description": "Industry leading face manipulation platform",
+      "url": "https://github.com/facefusion/facefusion"
+    },
+    {
+      "full_name": "deepinsight/insightface",
+      "stars": 30380,
+      "language": "Python",
+      "description": "State-of-the-art 2D and 3D Face Analysis Project",
+      "url": "https://github.com/deepinsight/insightface"
+    },
+    {
+      "full_name": "serengil/deepface",
+      "stars": 23776,
+      "language": "Python",
+      "description": "A Lightweight Face Recognition and Facial Attribute Analysis (Age, Gender, Emotion and Race) Library for Python",
+      "url": "https://github.com/serengil/deepface"
+    },
+    {
+      "full_name": "iperov/DeepFaceLab",
+      "stars": 19256,
+      "language": "Python",
+      "description": "DeepFaceLab is the leading software for creating deepfakes.",
+      "url": "https://github.com/iperov/DeepFaceLab"
+    },
+    {
+      "full_name": "sczhou/CodeFormer",
+      "stars": 18284,
+      "language": "Python",
+      "description": "[NeurIPS 2022] Towards Robust Blind Face Restoration with Codebook Lookup Transformer",
+      "url": "https://github.com/sczhou/CodeFormer"
+    },
+    {
+      "full_name": "justadudewhohacks/face-api.js",
+      "stars": 17998,
+      "language": "TypeScript",
+      "description": "JavaScript API for face detection and face recognition in the browser and nodejs with tensorflow.js",
+      "url": "https://github.com/justadudewhohacks/face-api.js"
+    },
+    {
+      "full_name": "cmusatyalab/openface",
+      "stars": 15452,
+      "language": "Lua",
+      "description": "Face recognition with deep neural networks.",
+      "url": "https://github.com/cmusatyalab/openface"
+    },
+    {
+      "full_name": "casdoor/casdoor",
+      "stars": 15044,
+      "language": "Go",
+      "description": "An open-source Agent-first Identity and Access Management (IAM) /LLM MCP & agent gateway and auth server with web UI supporting OpenClaw, MC",
+      "url": "https://github.com/casdoor/casdoor"
+    },
+    {
+      "full_name": "davidsandberg/facenet",
+      "stars": 14370,
+      "language": "Python",
+      "description": "Face recognition using Tensorflow",
+      "url": "https://github.com/davidsandberg/facenet"
+    },
+    {
+      "full_name": "OpenTalker/SadTalker",
+      "stars": 14237,
+      "language": "Python",
+      "description": "[CVPR 2023] SadTalker\uff1aLearning Realistic 3D Motion Coefficients for Stylized Audio-Driven Single Image Talking Face Animation",
+      "url": "https://github.com/OpenTalker/SadTalker"
+    },
+    {
+      "full_name": "ShiqiYu/libfacedetection",
+      "stars": 12841,
+      "language": "C++",
+      "description": "An open source library for face detection in images. The face detection speed can reach 1000FPS. ",
+      "url": "https://github.com/ShiqiYu/libfacedetection"
+    },
+    {
+      "full_name": "illacloud/illa-builder",
+      "stars": 12372,
+      "language": "TypeScript",
+      "description": "Low-code platform allows you to build business apps, enables you to quickly create internal tools such as dashboard, crud app, admin panel, ",
+      "url": "https://github.com/illacloud/illa-builder"
+    },
+    {
+      "full_name": "huggingface/skills",
+      "stars": 11482,
+      "language": "Python",
+      "description": "Give your agents the power of the Hugging Face ecosystem",
+      "url": "https://github.com/huggingface/skills"
+    },
+    {
+      "full_name": "vipstone/faceai",
+      "stars": 11103,
+      "language": "Python",
+      "description": "\u4e00\u6b3e\u5165\u95e8\u7ea7\u7684\u4eba\u8138\u3001\u89c6\u9891\u3001\u6587\u5b57\u68c0\u6d4b\u4ee5\u53ca\u8bc6\u522b\u7684\u9879\u76ee.",
+      "url": "https://github.com/vipstone/faceai"
+    },
+    {
+      "full_name": "mutonby/openshorts",
+      "stars": 10328,
+      "language": "Python",
+      "description": "Open source AI clip generator: turns long videos into viral 9:16 shorts with AI moment detection, face tracking, subtitles and dubbing. Self",
+      "url": "https://github.com/mutonby/openshorts"
+    },
+    {
+      "full_name": "modelscope/facechain",
+      "stars": 9492,
+      "language": "Jupyter Notebook",
+      "description": "FaceChain is a deep-learning toolchain for generating your Digital-Twin.",
+      "url": "https://github.com/modelscope/facechain"
+    },
+    {
+      "full_name": "typekit/webfontloader",
+      "stars": 9242,
+      "language": "JavaScript",
+      "description": "Web Font Loader gives you added control when using linked fonts via @font-face.",
+      "url": "https://github.com/typekit/webfontloader"
+    },
+    {
+      "full_name": "simeydotme/pokemon-cards-css",
+      "stars": 8563,
+      "language": "CSS",
+      "description": "A collection of advanced CSS styles to create realistic-looking effects for the faces of Pokemon cards.",
+      "url": "https://github.com/simeydotme/pokemon-cards-css"
+    },
+    {
+      "full_name": "exadel-inc/CompreFace",
+      "stars": 8452,
+      "language": "Java",
+      "description": "Leading free and open-source face recognition system",
+      "url": "https://github.com/exadel-inc/CompreFace"
+    },
+    {
+      "full_name": "meta/facebook-ios-sdk",
+      "stars": 8123,
+      "language": "Swift",
+      "description": "Used to integrate the Facebook Platform with your iOS & tvOS apps.",
+      "url": "https://github.com/meta/facebook-ios-sdk"
+    },
+    {
+      "full_name": "akveo/nebular",
+      "stars": 8112,
+      "language": "TypeScript",
+      "description": ":boom: Customizable Angular UI Library based on Eva Design System :new_moon_with_face::sparkles:Dark Mode",
+      "url": "https://github.com/akveo/nebular"
+    },
+    {
+      "full_name": "TadasBaltrusaitis/OpenFace",
+      "stars": 7806,
+      "language": "MATLAB",
+      "description": "OpenFace \u2013 a state-of-the art tool intended for facial landmark detection, head pose estimation, facial action unit recognition, and eye-gaz",
+      "url": "https://github.com/TadasBaltrusaitis/OpenFace"
+    },
+    {
+      "full_name": "Linzaer/Ultra-Light-Fast-Generic-Face-Detector-1MB",
+      "stars": 7555,
+      "language": "Python",
+      "description": " \ud83d\udc8e1MB lightweight face detection model  (1MB\u8f7b\u91cf\u7ea7\u4eba\u8138\u68c0\u6d4b\u6a21\u578b)",
+      "url": "https://github.com/Linzaer/Ultra-Light-Fast-Generic-Face-Detector-1MB"
+    },
+    {
+      "full_name": "1adrianb/face-alignment",
+      "stars": 7551,
+      "language": "Python",
+      "description": ":fire: 2D and 3D Face alignment library build using pytorch ",
+      "url": "https://github.com/1adrianb/face-alignment"
+    },
+    {
+      "full_name": "PAIR-code/facets",
+      "stars": 7328,
+      "language": "Jupyter Notebook",
+      "description": "Visualizations for machine learning datasets",
+      "url": "https://github.com/PAIR-code/facets"
+    },
+    {
+      "full_name": "meta/facebook-android-sdk",
+      "stars": 6476,
+      "language": "Kotlin",
+      "description": "Used to integrate Android apps with Facebook Platform.",
+      "url": "https://github.com/meta/facebook-android-sdk"
+    },
+    {
+      "full_name": "yeemachine/kalidokit",
+      "stars": 5734,
+      "language": "TypeScript",
+      "description": "Blendshape and kinematics calculator for Mediapipe/Tensorflow.js Face, Eyes, Pose, and Finger tracking models.",
+      "url": "https://github.com/yeemachine/kalidokit"
+    },
+    {
+      "full_name": "1adrianb/2D-and-3D-face-alignment",
+      "stars": 975,
+      "language": "Lua",
+      "description": "This repository implements a demo of the networks described in \"How far are we from solving the 2D & 3D Face Alignment problem? (and a datas",
+      "url": "https://github.com/1adrianb/2D-and-3D-face-alignment"
+    },
+    {
+      "full_name": "1adrianb/face-alignment-training",
+      "stars": 152,
+      "language": "Lua",
+      "description": "Training code for the networks described in \"How far are we from solving the 2D & 3D Face Alignment problem? (and a dataset of 230,000 3D fa",
+      "url": "https://github.com/1adrianb/face-alignment-training"
+    },
+    {
+      "full_name": "dpoyyyy/3D_Face_Interpolation",
+      "stars": 6,
+      "language": "MATLAB",
+      "description": "Uses face_alignment library to extract 3D face landmarks with Python and Contains interpolation data for constructing the 3D face model with",
+      "url": "https://github.com/dpoyyyy/3D_Face_Interpolation"
+    },
+    {
+      "full_name": "dlibi/Face-Alignment-With-An-Ensemble-of-Regression-Tree",
+      "stars": 2,
+      "language": "Python",
+      "description": "Face alignment is a process that estimates the face\u2019s landmarks position or facial shape from face images, and it is widely used in research",
+      "url": "https://github.com/dlibi/Face-Alignment-With-An-Ensemble-of-Regression-Tree"
+    },
+    {
+      "full_name": "The404Hacking/2D-and-3D-face-alignment",
+      "stars": 1,
+      "language": "Lua",
+      "description": "This repository implements a demo of the networks described in \"How far are we from solving the 2D & 3D Face Alignment problem? (and a datas",
+      "url": "https://github.com/The404Hacking/2D-and-3D-face-alignment"
+    },
+    {
+      "full_name": "yuan-dada/SDUNet",
+      "stars": 0,
+      "language": null,
+      "description": "2D and 3D landmark prediction for face alignment",
+      "url": "https://github.com/yuan-dada/SDUNet"
+    },
+    {
+      "full_name": "Limjongun/face-relief-3d",
+      "stars": 0,
+      "language": "Python",
+      "description": "Turn a single face photo into a 3D-printable relief (STL). MediaPipe landmarks give scale and coarse shape; Depth Anything adds fine detail.",
+      "url": "https://github.com/Limjongun/face-relief-3d"
+    },
+    {
+      "full_name": "PRANAVBR/3D-Partially-Occluded-Facial-Recognition",
+      "stars": 0,
+      "language": "Python",
+      "description": "End-to-end image recognition toolkit for face/biometric embeddings with landmark detection and alignment. Includes feature extraction, fusio",
+      "url": "https://github.com/PRANAVBR/3D-Partially-Occluded-Facial-Recognition"
+    },
+    {
+      "full_name": "zllrunning/face-parsing.PyTorch",
+      "stars": 2596,
+      "language": "Python",
+      "description": "Using modified BiSeNet for face parsing in PyTorch",
+      "url": "https://github.com/zllrunning/face-parsing.PyTorch"
+    },
+    {
+      "full_name": "switchablenorms/CelebAMask-HQ",
+      "stars": 2333,
+      "language": "Python",
+      "description": "A large-scale face dataset for face parsing, recognition, generation and editing.",
+      "url": "https://github.com/switchablenorms/CelebAMask-HQ"
+    },
+    {
+      "full_name": "xinntao/facexlib",
+      "stars": 984,
+      "language": "Python",
+      "description": "FaceXlib aims at providing ready-to-use face-related functions based on current STOA open-source methods.",
+      "url": "https://github.com/xinntao/facexlib"
+    },
+    {
+      "full_name": "kepengxu/PGTFormer",
+      "stars": 624,
+      "language": "Python",
+      "description": "[IJCAI'24] Beyond Alignment: Blind Video Face Restoration via Parsing-Guided Temporal-Coherent Transformer",
+      "url": "https://github.com/kepengxu/PGTFormer"
+    },
+    {
+      "full_name": "zllrunning/face-makeup.PyTorch",
+      "stars": 540,
+      "language": "Python",
+      "description": "Lip and hair color editor using face parsing maps.",
+      "url": "https://github.com/zllrunning/face-makeup.PyTorch"
+    },
+    {
+      "full_name": "FacePerceiver/facer",
+      "stars": 417,
+      "language": "Python",
+      "description": "Face analysis tools for modern research, equipped with state-of-the-art Face Parsing and Face Alignment",
+      "url": "https://github.com/FacePerceiver/facer"
+    },
+    {
+      "full_name": "hukenovs/easyportrait",
+      "stars": 349,
+      "language": "Python",
+      "description": "EasyPortrait - Face Parsing and Portrait Segmentation Dataset",
+      "url": "https://github.com/hukenovs/easyportrait"
+    },
+    {
+      "full_name": "yakhyo/face-parsing",
+      "stars": 340,
+      "language": "Python",
+      "description": "Real-time facial semantic segmentation with BiSeNet",
+      "url": "https://github.com/yakhyo/face-parsing"
+    },
+    {
+      "full_name": "jd-opensource/lapa-dataset",
+      "stars": 316,
+      "language": null,
+      "description": "A large-scale dataset for face parsing (AAAI2020)",
+      "url": "https://github.com/jd-opensource/lapa-dataset"
+    },
+    {
+      "full_name": "Sfedfcv/redesigned-pancake",
+      "stars": 287,
+      "language": null,
+      "description": "Skip to content github / docs Code Issues 80 Pull requests 35 Discussions Actions Projects 2 Security Insights Merge branch 'main' into 1862",
+      "url": "https://github.com/Sfedfcv/redesigned-pancake"
+    },
+    {
+      "full_name": "hhj1897/face_parsing",
+      "stars": 226,
+      "language": "Python",
+      "description": "Official Pytorch implementation of 'RoI Tanh-polar Transformer Network for Face Parsing in the Wild.'",
+      "url": "https://github.com/hhj1897/face_parsing"
+    },
+    {
+      "full_name": "Ryuukeisyou/comfyui_face_parsing",
+      "stars": 195,
+      "language": "Python",
+      "description": "A set of custom nodes for ComfyUI. The nodes utilize the face parsing model to parse face and provide detailed segmantation. ",
+      "url": "https://github.com/Ryuukeisyou/comfyui_face_parsing"
+    },
+    {
+      "full_name": "JACKYLUO1991/FaceParsing",
+      "stars": 175,
+      "language": "Python",
+      "description": "EHANet: An effective hierarchical aggregation network for face parsing",
+      "url": "https://github.com/JACKYLUO1991/FaceParsing"
+    },
+    {
+      "full_name": "elliottzheng/batch-face",
+      "stars": 124,
+      "language": "Python",
+      "description": "\u26a1Batch Face Processing for Fast Modern Research, including face detection, face alignment, face reconstruction, head pose estimation, face p",
+      "url": "https://github.com/elliottzheng/batch-face"
+    },
+    {
+      "full_name": "tegusi/EAGRNet",
+      "stars": 123,
+      "language": "Python",
+      "description": "Edge-aware Graph Representation Learning and Reasoning for Face Parsing (ECCV 2020)",
+      "url": "https://github.com/tegusi/EAGRNet"
+    },
+    {
+      "full_name": "qiuyinghua/wechat-emoticons",
+      "stars": 119,
+      "language": "JavaScript",
+      "description": "WeChat Emoticons Kit (Multilingual Parser & Image Resources) for webapp.  All 100 classic WeChat Smiley included plus extra 5 WeChat Emoji f",
+      "url": "https://github.com/qiuyinghua/wechat-emoticons"
+    }
+  ]
+}

@@ -1,85 +1,67 @@
 {
-  "name": "current_sculpt",
-  "vertices": 36704,
-  "faces": 73324,
-  "submeshes": [
-    "HumanBodySculpt",
-    "SculptedHair",
-    "TailoredGarment",
-    "SculpturePedestal"
-  ],
-  "barycenter_count": 73324,
-  "glb_path": "/home/user/tv/studio/public/models/current_sculpt.glb",
-  "preview_path": "/home/user/tv/studio/public/models/current_sculpt_preview.png",
-  "glb_url": "/models/current_sculpt.glb",
-  "obj_url": "/models/current_sculpt.obj",
-  "preview_url": "/models/current_sculpt_preview.png",
-  "offline_viewer_url": "/models/offline_sculpture_viewer.html",
-  "offline_bundle": {
-    "offline_html_paths": [
-      "/home/user/tv/offline_sculpture_viewer.html",
-      "/home/user/tv/studio/public/models/offline_sculpture_viewer.html"
-    ],
-    "offline_size_mb": 2.88,
-    "embedded_glb_kb": 1644.0
+  "prefix": "current_sculpt",
+  "vertices": 5338,
+  "faces": 5237,
+  "assets": {
+    "eyes": "Human.high-poly",
+    "eyebrows": "Human.eyebrow002",
+    "eyelashes": "Human.eyelashes02",
+    "hair": "Human.elvs_lady_hippy_hair",
+    "clothes": "Human.Shirt-MakeHumanTShirt"
   },
-  "engine1_summary": {
-    "analyzer_count": 15,
-    "photos_analyzed": 6,
-    "faces_detected": 6,
-    "clothing_details": {
-      "garment_present": true,
-      "garment_style": "tailored_draped_garment",
-      "neckline_type": "v_neck_or_open_collar",
-      "fabric_material_class": "structured_coarse_denim_or_knit",
-      "collar_v_depth": 0.3382,
-      "collar_opening_width": 0.4037,
-      "fold_amplitude": 0.3215,
-      "drape_spatial_frequency": 0.8023,
-      "seam_ridge_sharpness": 0.0541,
-      "persistent_fold_count": 151
+  "retarget": {
+    "jaw_z": 1.3640823364257812,
+    "head_top": 1.5552273988723755,
+    "scale": 0.9884359215510243,
+    "displacement_mm": 0.9719072838428059,
+    "displacement_p95_mm": 5.986895891093554,
+    "median_icp_mm": 3.3330772233285555
+  },
+  "measurements": {
+    "ratios": {
+      "face_index": 3.9827316664488683,
+      "eye_spacing": 2.3539452452583887,
+      "mouth_width": 0.3512492506121406,
+      "nose_width": 1.2138926912208983,
+      "upper_lip": 0.4389368955997366,
+      "lip_fullness": 2.7816747678035707,
+      "eye_height": 7.11122273910296,
+      "nose_length": 7.102838474969458
     },
-    "chromatics": {
-      "skin_tone_rgb": [
-        0.755,
-        0.527,
-        0.524
-      ],
-      "skin_tone_hex": "#c18686",
-      "skin_ita_deg": 53.486,
-      "hair_color_rgb": [
-        0.124,
-        0.082,
-        0.096
-      ],
-      "hair_color_hex": "#201518",
-      "lip_color_rgb": [
-        0.688,
-        0.386,
-        0.408
-      ],
-      "lip_color_hex": "#af6268",
-      "garment_primary_rgb": [
-        0.196,
-        0.127,
-        0.257
-      ],
-      "garment_primary_hex": "#322042",
-      "garment_secondary_rgb": [
-        0.488,
-        0.414,
-        0.529
-      ],
-      "garment_secondary_hex": "#7c6a87"
+    "neutral": {
+      "face_index": 0.6823343898643772,
+      "eye_spacing": 1.9550032312446302,
+      "mouth_width": 1.0879091561775178,
+      "nose_width": 0.921437331047838,
+      "upper_lip": 0.08766639918391635,
+      "lip_fullness": 0.12794029960268796,
+      "eye_height": 0.16231522845813878,
+      "nose_length": 0.7720764862642076
+    },
+    "delta": {
+      "face_index": 1.0,
+      "eye_spacing": 0.5101551849607132,
+      "mouth_width": -1.0,
+      "nose_width": 0.7934759921233238,
+      "upper_lip": 1.0,
+      "lip_fullness": 1.0,
+      "eye_height": 1.0,
+      "nose_length": 1.0
     }
   },
-  "engine2_verification": {
-    "overall_passed": true,
-    "quality_score_pct": 100.0,
-    "checks_passed": 10,
-    "checks_total": 10,
-    "solver_status": "sat",
-    "z3_constraints_checked": 75,
-    "analyzer_consensus_score": 0.9012
+  "texture": {
+    "path": "/home/user/tv/studio/public/models/textures/skin_albedo.png",
+    "size": 2048,
+    "coverage": 0.3235664367675781
+  },
+  "obj": "current_sculpt.obj",
+  "mtl": "current_sculpt.mtl",
+  "glb": "current_sculpt.glb",
+  "bundle": "portrait_sculpture_obj_bundle.zip",
+  "qa": {
+    "turntable_clay": "qa/turntable_clay.jpg",
+    "turntable_skin": "qa/turntable_skin.jpg",
+    "face_closeups": "qa/face_closeups.jpg",
+    "hero": "qa/hero.jpg"
   }
 }
