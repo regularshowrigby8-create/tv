@@ -80,6 +80,10 @@ def main() -> None:
     ap.add_argument("--samples", type=int, default=96)
     ap.add_argument("--lens", type=float, default=85.0)
     ap.add_argument("--light-scale", type=float, default=0.26)
+    ap.add_argument("--frame", choices=("full", "head"), default="full",
+                    help="frame the whole piece or just the head")
+    ap.add_argument("--views", default=None,
+                    help="comma separated subset of front,three_quarter,profile")
     args = ap.parse_args()
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -95,6 +99,16 @@ def main() -> None:
     lo, hi = pts.min(0), pts.max(0)
     centre = (lo + hi) * 0.5
     radius = float(max(hi - lo)) * 0.5
+    if args.frame == "head":
+        # frame the head: from the chin to the crown, centred on the face
+        head_pts = pts[pts[:, UP] > 0.105]
+        if len(head_pts) > 100:
+            hlo, hhi = head_pts.min(0), head_pts.max(0)
+            centre = np.array([(hlo[0] + hhi[0]) * 0.5,
+                               (hlo[1] + hhi[1]) * 0.5,
+                               (hlo[UP] + hhi[UP]) * 0.5])
+            radius = float(hhi[UP] - hlo[UP]) * 0.5
+            centre[UP] = hlo[UP] + radius * 0.96
     print(f"[preview] piece bbox {np.round(lo * 1000, 1)} .. {np.round(hi * 1000, 1)} mm, "
           f"{len(objs)} objects")
 
@@ -119,7 +133,9 @@ def main() -> None:
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
     distance = radius * 5.6
-    for name, yaw in VIEWS:
+    views = VIEWS if not args.views else tuple(
+        (n, y) for n, y in VIEWS if n in {v.strip() for v in args.views.split(",")})
+    for name, yaw in views:
         a = math.radians(yaw)
         cam.location = (centre[0] + math.sin(a) * distance,
                         centre[1] - math.cos(a) * distance,

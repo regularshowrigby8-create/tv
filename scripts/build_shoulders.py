@@ -176,6 +176,14 @@ def build(inset_mm: float = 1.5) -> Any:
             j = (i + 1) % N_RING
             faces.append((a0 + i, a0 + j, a1 + j, a1 + i))
 
+    # 3a. the top ring closes inside the neck, so the solid is watertight even
+    # if nothing can see it
+    cap_i = len(verts)
+    verts.append((cx / 1000.0, cy / 1000.0, (z_neck + 2.0) / 1000.0))
+    for i in range(N_RING):
+        j = (i + 1) % N_RING
+        faces.append((cap_i, rings[0] + j, rings[0] + i))
+
     # 3. the bottom cut, closed with a shallow dome
     bot = len(verts)
     last = rings[-1]

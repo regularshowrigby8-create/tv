@@ -1,0 +1,114 @@
+{
+  "total_verts": 296691,
+  "total_faces": 591559,
+  "parts": [
+    {
+      "name": "fitted_head",
+      "verts": 192184,
+      "faces": 382729,
+      "size_mm": [
+        196.7,
+        141.3,
+        177.5
+      ],
+      "z_mm": [
+        54.8,
+        232.3
+      ],
+      "edge_median_mm": 0.388,
+      "edge_p90_mm": 1.488,
+      "boundary_edges": 1699,
+      "nonmanifold_edges": 1699
+    },
+    {
+      "name": "hair",
+      "verts": 91182,
+      "faces": 182324,
+      "size_mm": [
+        314.5,
+        179.1,
+        242.6
+      ],
+      "z_mm": [
+        -2.1,
+        240.4
+      ],
+      "edge_median_mm": 1.828,
+      "edge_p90_mm": 2.465,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "name": "shoulders",
+      "verts": 8962,
+      "faces": 17920,
+      "size_mm": [
+        300.0,
+        162.8,
+        188.4
+      ],
+      "z_mm": [
+        -112.4,
+        76.0
+      ],
+      "edge_median_mm": 3.84,
+      "edge_p90_mm": 9.828,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0
+    },
+    {
+      "name": "socle",
+      "verts": 1801,
+      "faces": 3594,
+      "size_mm": [
+        88.0,
+        88.0,
+        118.0
+      ],
+      "z_mm": [
+        -230.4,
+        -112.4
+      ],
+      "edge_median_mm": 5.831,
+      "edge_p90_mm": 12.153,
+      "boundary_edges": 128,
+      "nonmanifold_edges": 256
+    },
+    {
+      "name": "z_eye_l",
+      "verts": 1281,
+      "faces": 2496,
+      "size_mm": [
+        6.8,
+        0.4,
+        2.2
+      ],
+      "z_mm": [
+        161.2,
+        163.5
+      ],
+      "edge_median_mm": 0.141,
+      "edge_p90_mm": 0.263,
+      "boundary_edges": 64,
+      "nonmanifold_edges": 64
+    },
+    {
+      "name": "z_eye_r",
+      "verts": 1281,
+      "faces": 2496,
+      "size_mm": [
+        7.2,
+        0.5,
+        2.4
+      ],
+      "z_mm": [
+        161.9,
+        164.2
+      ],
+      "edge_median_mm": 0.148,
+      "edge_p90_mm": 0.277,
+      "boundary_edges": 64,
+      "nonmanifold_edges": 64
+    }
+  ]
+}
