@@ -29,46 +29,34 @@ VIEWS = (("front", 0.0), ("three_quarter", 34.0), ("profile", 90.0))
 
 def studio(centre: np.ndarray, radius: float, backdrop: float = 0.18,
            light_scale: float = 1.0) -> None:
-    world = bpy.data.worlds.new("studio")
-    bpy.context.scene.world = world
-    world.use_nodes = True
-    bg = world.node_tree.nodes["Background"]
-    bg.inputs[0].default_value = (0.055, 0.058, 0.065, 1.0)
-    bg.inputs[1].default_value = 1.0
-
-    aim = bpy.data.objects.new("aim", None)
-    aim.location = tuple(float(v) for v in centre)
-    bpy.context.collection.objects.link(aim)
-
-    # key, fill and rim as soft boxes, scaled to the piece
-    for name, loc, energy, size in (("key", (-1.5, -2.1, 1.7), 150.0, 2.2),
-                                    ("fill", (2.0, -1.4, 0.6), 22.0, 3.4),
-                                    ("rim", (0.4, 2.2, 1.5), 80.0, 2.0)):
-        light = bpy.data.lights.new(name, "AREA")
-        light.energy = energy * max(radius, 0.1) ** 2 * 40 * light_scale
-        light.size = size * max(radius, 0.1) * 6
-        ob = bpy.data.objects.new(name, light)
-        ob.location = (loc[0] * radius * 5 + centre[0],
-                       loc[1] * radius * 5 + centre[1],
-                       loc[2] * radius * 5 + centre[2])
-        bpy.context.collection.objects.link(ob)
-        track = ob.constraints.new("TRACK_TO")
-        track.target = aim
-        track.track_axis = "TRACK_NEGATIVE_Z"
-        track.up_axis = "UP_Y"
-
-    # a soft wall behind so the marble reads against something
-    bpy.ops.mesh.primitive_plane_add(size=radius * 40,
-                                     location=(centre[0], centre[1] + radius * 4.0,
-                                               centre[2]))
+    """A seamless cyclorama, so no view angle can put the wall in the way."""
+    bpy.ops.mesh.primitive_cylinder_add(radius=radius * 9.0, depth=radius * 22.0,
+                                        location=(centre[0], centre[1], centre[2]),
+                                        end_fill_type="NOTHING")
     wall = bpy.context.active_object
-    wall.rotation_euler = (math.radians(90), 0, 0)
+    wall.name = "backdrop"
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.mesh.flip_normals()
+    bpy.ops.object.mode_set(mode="OBJECT")
     mat = bpy.data.materials.new("Backdrop")
     mat.use_nodes = True
     bsdf = mat.node_tree.nodes["Principled BSDF"]
     bsdf.inputs["Base Color"].default_value = (backdrop, backdrop * 1.02, backdrop * 1.1, 1)
-    bsdf.inputs["Roughness"].default_value = 0.85
+    bsdf.inputs["Roughness"].default_value = 0.9
     wall.data.materials.append(mat)
+
+    for name, loc, energy, size in (("key", (-1.5, -2.1, 1.7), 150.0, 2.2),
+                                    ("fill", (2.0, -1.4, 0.6), 22.0, 3.4),
+                                    ("rim", (0.4, 2.2, 1.5), 80.0, 2.0)):
+        data = bpy.data.lights.new(name, "AREA")
+        data.energy = energy * max(radius, 0.1) ** 2 * 40 * light_scale
+        data.size = size * max(radius, 0.1) * 6
+        light = bpy.data.objects.new(name, data)
+        bpy.context.collection.objects.link(light)
+        light.location = (loc[0] * radius * 5 + centre[0],
+                          loc[1] * radius * 5 + centre[1],
+                          loc[2] * radius * 5 + centre[2])
 
 
 def main() -> None:
@@ -82,6 +70,8 @@ def main() -> None:
     ap.add_argument("--light-scale", type=float, default=0.26)
     ap.add_argument("--frame", choices=("full", "head"), default="full",
                     help="frame the whole piece or just the head")
+    ap.add_argument("--yaws", default=None,
+                    help="comma separated yaw angles in degrees, for a turntable")
     ap.add_argument("--views", default=None,
                     help="comma separated subset of front,three_quarter,profile")
     args = ap.parse_args()
@@ -133,13 +123,20 @@ def main() -> None:
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
     distance = radius * 5.6
-    views = VIEWS if not args.views else tuple(
-        (n, y) for n, y in VIEWS if n in {v.strip() for v in args.views.split(",")})
+    if args.yaws:
+        VIEWS_LOCAL = tuple((f"yaw{float(y):03.0f}", float(y))
+                            for y in args.yaws.split(","))
+    else:
+        VIEWS_LOCAL = VIEWS
+    views = VIEWS_LOCAL if not args.views else tuple(
+        (n, y) for n, y in VIEWS_LOCAL if n in {v.strip() for v in args.views.split(",")})
     for name, yaw in views:
         a = math.radians(yaw)
         cam.location = (centre[0] + math.sin(a) * distance,
                         centre[1] - math.cos(a) * distance,
                         centre[2] + radius * 0.10)
+        # the wall is behind whatever the camera is pointing at: without this it
+        # ends up between the lens and the piece once the yaw passes 90 degrees
         cam.rotation_euler = (math.radians(90), 0, a)
         scene.render.filepath = str(out / f"{name}.png")
         bpy.ops.render.render(write_still=True)

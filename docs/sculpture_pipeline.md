@@ -86,3 +86,16 @@ gate as a secondary check with that caveat written into `analysis/fit_report.md`
 Base scan: *Lee Perry-Smith*, Infinite-Level detail scan, CC-BY 3.0,
 <http://www.triplegangers.com> / <http://www.ir-ltd.net> (see
 `assets/scan_lee_perry_smith/LICENSE.txt`).
+
+## Rendering the piece
+
+`render_preview.py` takes `--yaws` for a turntable, `--frame head` for
+close-ups, and `--light-scale` (the studio was blowing the marble to white at
+1.0; 0.26 holds it). The backdrop is a cylinder, not a wall: a wall has to be
+placed behind the camera's subject for every yaw, and getting that rotation
+wrong puts it through the frame — which is exactly what happened, twice, before
+the cylinder made the question disappear.
+
+Light energy is `energy * radius² * 40 * light_scale`, and the area lights are
+left unrotated because they sit above the piece and throw downward; adding a
+look-at rotation to them turned half the turntable dark.
