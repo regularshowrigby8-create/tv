@@ -103,6 +103,10 @@ def main() -> None:
 
     # MakeHuman's frame is Y-up; everything below is Z-up
     verts = np.stack([verts[:, 0], -verts[:, 2], verts[:, 1]], axis=1)
+    # the neutral copy decides the crop and the scale, so two runs that differ
+    # only in their morph weights come out with identical topology
+    neutral = verts.copy()
+    h0 = float(neutral[:, UP].max() - neutral[:, UP].min())
 
     for spec in args.target:
         name, _, w = spec.partition("=")
@@ -122,15 +126,14 @@ def main() -> None:
         verts[idx] += weight * delta
         print(f"[mh] {name} x{weight:+.2f}: {len(idx)} verts moved ({path.parent.name})")
 
-    # decimetres to metres
-    h = float(verts[:, UP].max() - verts[:, UP].min())
-    verts *= args.height / h
-    print(f"[mh] figure {h:.2f} units tall -> scaled to {args.height:.2f} m")
+    # decimetres to metres, using the neutral height for both runs
+    verts *= args.height / h0
+    print(f"[mh] figure {h0:.2f} units tall -> scaled to {args.height:.2f} m")
 
     if args.crop > 0:
-        zmax = float(verts[:, UP].max())
+        zmax = float(neutral[:, UP].max()) * args.height / h0
         cut = zmax - args.crop * args.height
-        alive = verts[:, UP] >= cut
+        alive = neutral[:, UP] * args.height / h0 >= cut
         remap = -np.ones(len(verts), dtype=int)
         remap[alive] = np.arange(int(alive.sum()))
         verts = verts[alive]
