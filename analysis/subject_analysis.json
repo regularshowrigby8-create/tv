@@ -1,0 +1,2445 @@
+{
+  "stage": "subject_accuracy",
+  "photos": {
+    "total": 37,
+    "usable": 32,
+    "rejected": {
+      "IMG-20260911-WA0068.jpg": "no frontal-ish face detected in any rotation",
+      "IMG-20260922-WA0065.jpg": "no frontal-ish face detected in any rotation",
+      "IMG-20260922-WA0067.jpg": "no frontal-ish face detected in any rotation",
+      "IMG-20260922-WA0080.jpg": "no frontal-ish face detected in any rotation",
+      "IMG-20260922-WA0084.jpg": "no frontal-ish face detected in any rotation"
+    },
+    "views": {
+      "frontal": [
+        "IMG-20260922-WA0072.jpg",
+        "IMG-20260922-WA0075.jpg",
+        "IMG-20260922-WA0100.jpg",
+        "IMG-20261120-WA0017.jpg",
+        "IMG-20261120-WA0019.jpg"
+      ],
+      "left": [
+        "IMG-20260922-WA0068.jpg",
+        "IMG-20260922-WA0069.jpg",
+        "IMG-20260922-WA0073.jpg",
+        "IMG-20260922-WA0074.jpg",
+        "IMG-20260922-WA0077.jpg",
+        "IMG-20260922-WA0078.jpg",
+        "IMG-20260922-WA0082.jpg",
+        "IMG-20260922-WA0083.jpg",
+        "IMG-20260922-WA0085.jpg",
+        "IMG-20260922-WA0087.jpg",
+        "IMG-20260922-WA0088.jpg",
+        "IMG-20260922-WA0089.jpg",
+        "IMG-20260922-WA0090.jpg",
+        "IMG-20260922-WA0092.jpg",
+        "IMG-20260922-WA0093.jpg",
+        "IMG-20260922-WA0096.jpg",
+        "IMG-20260922-WA0097.jpg",
+        "IMG-20260922-WA0098.jpg",
+        "IMG-20260922-WA0099.jpg",
+        "IMG-20260928-WA0042.jpg",
+        "IMG-20261120-WA0018.jpg",
+        "IMG-20261123-WA0022.jpg",
+        "IMG-20261202-WA0072.jpg"
+      ],
+      "right": [
+        "IMG-20260922-WA0071.jpg"
+      ],
+      "up": [],
+      "down": [],
+      "extreme": [
+        "IMG-20260922-WA0079.jpg",
+        "IMG-20260922-WA0081.jpg",
+        "IMG-20261124-WA0004.jpg"
+      ]
+    },
+    "per_photo": [
+      {
+        "file": "IMG-20260922-WA0068.jpg",
+        "rotation": 90,
+        "metrics": {
+          "face_index": 1.2151,
+          "interocular": 0.4823,
+          "inner_canthal": 0.2781,
+          "eye_width": 0.1972,
+          "eye_aspect": 0.3972,
+          "nose_width": 0.3066,
+          "nose_length": 0.3424,
+          "mouth_width": 0.3598,
+          "upper_lip": 0.1729,
+          "lower_lip": 0.2856,
+          "lip_fullness": 0.4615,
+          "chin_height": 0.157,
+          "jaw_width": 0.7737,
+          "brow_eye_gap": 0.1352,
+          "brow_gap": 0.2096,
+          "lower_face": 0.3613,
+          "midface": 0.4691,
+          "yaw": 0.4603,
+          "roll_deg": -0.3192
+        },
+        "quality": {
+          "face_px": 291.0,
+          "blur": 24.14,
+          "luma": 50.27,
+          "clip_hi": 0.0,
+          "clip_lo": 0.0,
+          "interocular_px": 132.57
+        },
+        "colour": {
+          "skin_cheek_l": [
+            60.4,
+            65.5,
+            94.2
+          ],
+          "skin_cheek_r": [
+            54.7,
+            54.6,
+            73.5
+          ],
+          "skin_forehead": [
+            41.5,
+            18.2,
+            25.1
+          ],
+          "lips": [
+            55.6,
+            57.0,
+            94.2
+          ],
+          "iris_l": [
+            45.3,
+            27.9,
+            30.5
+          ],
+          "iris_r": [
+            42.4,
+            25.5,
+            28.7
+          ]
+        }
+      },
+      {
+        "file": "IMG-20260922-WA0069.jpg",
+        "rotation": 90,
+        "metrics": {
+          "face_index": 1.2549,
+          "interocular": 0.4758,
+          "inner_canthal": 0.2703,
+          "eye_width": 0.1961,
+          "eye_aspect": 0.3532,
+          "nose_width": 0.2965,
+          "nose_length": 0.3292,
+          "mouth_width": 0.3436,
+          "upper_lip": 0.14,
+          "lower_lip": 0.2699,
+          "lip_fullness": 0.4154,
+          "chin_height": 0.1708,
+          "jaw_width": 0.7801,
+          "brow_eye_gap": 0.1399,
+          "brow_gap": 0.197,
+          "lower_face": 0.3624,
+          "midface": 0.4448,
+          "yaw": 0.5496,
+          "roll_deg": 7.2179
+        },
+        "quality": {
+          "face_px": 257.0,
+          "blur": 22.11,
+          "luma": 59.44,
+          "clip_hi": 0.0,
+          "clip_lo": 0.0,
+          "interocular_px": 110.73
+        },
+        "colour": {
+          "skin_cheek_l": [
+            63.9,
+            85.7,
+            118.0
+          ],
+          "skin_cheek_r": [
+            48.8,
+            46.0,
+            71.2
+          ],
+          "skin_forehead": [
+            40.8,
+            23.6,
+            32.8
+          ],
+          "lips": [
+            59.4,
+            74.5,
+            110.5
+          ],
+          "iris_l": [
+            46.1,
+            36.0,
+            32.8
+          ],
+          "iris_r": [
+            37.3,
+            19.9,
+            23.4
+          ]
+        }
+      },
+      {
+        "file": "IMG-20260922-WA0071.jpg",
+        "rotation": 90,
+        "metrics": {
+          "face_index": 1.2274,
+          "interocular": 0.4738,
+          "inner_canthal": 0.2607,
+          "eye_width": 0.2073,
+          "eye_aspect": 0.3457,
+          "nose_width": 0.308,
+          "nose_length": 0.3203,
+          "mouth_width": 0.335,
+          "upper_lip": 0.0979,
+          "lower_lip": 0.2042,
+          "lip_fullness": 0.6516,
+          "chin_height": 0.1157,
+          "jaw_width": 0.7654,
+          "brow_eye_gap": 0.1191,
+          "brow_gap": 0.2038,
+          "lower_face": 0.3803,
+          "midface": 0.4224,
+          "yaw": -0.3809,
+          "roll_deg": -28.9094
+        },
+        "quality": {
+          "face_px": 497.0,
+          "blur": 19.2,
+          "luma": 115.63,
+          "clip_hi": 0.0,
+          "clip_lo": 0.0,
+          "interocular_px": 210.69
+        },
+        "colour": {
+          "skin_cheek_l": [
+            138.5,
+            143.0,
+            214.8
+          ],
+          "skin_cheek_r": [
+            158.4,
+            160.2,
+            224.7
+          ],
+          "skin_forehead": [
+            73.7,
+            80.1,
+            86.1
+          ],
+          "lips": [
+            103.6,
+            104.5,
+            190.0
+          ],
+          "iris_l": [
+            58.8,
+            62.9,
+            52.5
+          ],
+          "iris_r": [
+            76.7,
+            78.1,
+            68.3
+          ],
+          "hair": [
+            45.8,
+            50.7,
+            34.6
+          ]
+        }
+      },
+      {
+        "file": "IMG-20260922-WA0072.jpg",
+        "rotation": 0,
+        "metrics": {
+          "face_index": 1.1463,
+          "interocular": 0.4787,
+          "inner_canthal": 0.2698,
+          "eye_width": 0.2113,
+          "eye_aspect": 0.2501,
+          "nose_width": 0.3346,
+          "nose_length": 0.3168,
+          "mouth_width": 0.4091,
+          "upper_lip": 0.1242,
+          "lower_lip": 0.1475,
+          "lip_fullness": 0.2757,
+          "chin_height": 0.2196,
+          "jaw_width": 0.8185,
+          "brow_eye_gap": 0.1242,
+          "brow_gap": 0.227,
+          "lower_face": 0.3832,
+          "midface": 0.4166,
+          "yaw": -0.0042,
+          "roll_deg": -6.7796
+        },
+        "quality": {
+          "face_px": 352.0,
+          "blur": 18.4,
+          "luma": 51.59,
+          "clip_hi": 0.0,
+          "clip_lo": 0.0,
+          "interocular_px": 164.16
+        },
+        "colour": {
+          "skin_cheek_l": [
+            33.8,
+            34.0,
+            55.0
+          ],
+          "skin_cheek_r": [
+            51.7,
+            45.3,
+            68.9
+          ],
+          "skin_forehead": [
+            23.9,
+            26.4,
+            24.4
+          ],
+          "lips": [
+            57.7,
+            50.0,
+            73.1
+          ],
+          "iris_l": [
+            21.9,
+            25.5,
+            23.7
+          ],
+          "iris_r": [
+            21.9,
+            25.5,
+            23.7
+          ],
+          "hair": [
+            23.9,
+            26.4,
+            24.4
+          ]
+        }
+      },
+      {
+        "file": "IMG-20260922-WA0073.jpg",
+        "rotation": 90,
+        "metrics": {
+          "face_index": 1.1818,
+          "interocular": 0.4527,
+          "inner_canthal": 0.2759,
+          "eye_width": 0.1967,
+          "eye_aspect": 0.3091,
+          "nose_width": 0.3166,
+          "nose_length": 0.31,
+          "mouth_width": 0.4052,
+          "upper_lip": 0.1551,
+          "lower_lip": 0.2272,
+          "lip_fullness": 0.3815,
+          "chin_height": 0.1924,
+          "jaw_width": 0.8245,
+          "brow_eye_gap": 0.1387,
+          "brow_gap": 0.2232,
+          "lower_face": 0.4,
+          "midface": 0.4197,
+          "yaw": 0.4708,
+          "roll_deg": 12.0794
+        },
+        "quality": {
+          "face_px": 354.0,
+          "blur": 25.43,
+          "luma": 124.54,
+          "clip_hi": 0.0,
+          "clip_lo": 0.0,
+          "interocular_px": 161.42
+        },
+        "colour": {
+          "skin_cheek_l": [
+            148.3,
+            147.4,
+            157.9
+          ],
+          "skin_cheek_r": [
+            101.5,
+            103.8,
+            114.9
+          ],
+          "skin_forehead": [
+            134.9,
+            135.0,
+            131.6
+          ],
+          "lips": [
+            136.1,
+            131.9,
+            146.5
+          ],
+          "iris_l": [
+            69.1,
+            69.6,
+            71.9
+          ],
+          "iris_r": [
+            45.7,
+            43.6,
+            46.9
+          ]
+        }
+      },
+      {
+        "file": "IMG-20260922-WA0074.jpg",
+        "rotation": 0,
+        "metrics": {
+          "face_index": 1.1815,
+          "interocular": 0.48,
+          "inner_canthal": 0.2711,
+          "eye_width": 0.1974,
+          "eye_aspect": 0.3978,
+          "nose_width": 0.334,
+          "nose_length": 0.3571,
+          "mouth_width": 0.3712,
+          "upper_lip": 0.1441,
+          "lower_lip": 0.2113,
+          "lip_fullness": 0.376,
+          "chin_height": 0.1235,
+          "jaw_width": 0.7784,
+          "brow_eye_gap": 0.1611,
+          "brow_gap": 0.2828,
+          "lower_face": 0.3181,
+          "midface": 0.4845,
+          "yaw": 0.3557,
+          "roll_deg": 19.9374
+        },
+        "quality": {
+          "face_px": 376.0,
+          "blur": 59.98,
+          "luma": 73.99,
+          "clip_hi": 0.0,
+          "clip_lo": 0.06,
+          "interocular_px": 182.53
+        },
+        "colour": {
+          "skin_cheek_l": [
+            101.4,
+            103.9,
+            148.5
+          ],
+          "skin_cheek_r": [
+            80.5,
+            71.2,
+            107.8
+          ],
+          "skin_forehead": [
+            91.5,
+            90.0,
+            108.9
+          ],
+          "lips": [
+            88.5,
+            78.1,
+            132.3
+          ],
+          "iris_l": [
+            56.7,
+            32.6,
+            26.5
+          ],
+          "iris_r": [
+            58.7,
+            29.7,
+            23.4
+          ],
+          "hair": [
+            32.8,
+            2.0,
+            2.0
+          ]
+        }
+      },
+      {
+        "file": "IMG-20260922-WA0075.jpg",
+        "rotation": 0,
+        "metrics": {
+          "face_index": 1.0934,
+          "interocular": 0.4946,
+          "inner_canthal": 0.2942,
+          "eye_width": 0.2119,
+          "eye_aspect": 0.3222,
+          "nose_width": 0.3034,
+          "nose_length": 0.3472,
+          "mouth_width": 0.3262,
+          "upper_lip": 0.1225,
+          "lower_lip": 0.2322,
+          "lip_fullness": 0.4076,
+          "chin_height": 0.1159,
+          "jaw_width": 0.7542,
+          "brow_eye_gap": 0.1248,
+          "brow_gap": 0.2399,
+          "lower_face": 0.3153,
+          "midface": 0.4605,
+          "yaw": 0.0335,
+          "roll_deg": -6.4029
+        },
+        "quality": {
+          "face_px": 493.0,
+          "blur": 45.65,
+          "luma": 85.0,
+          "clip_hi": 0.0,
+          "clip_lo": 0.0,
+          "interocular_px": 237.48
+        },
+        "colour": {
+          "skin_cheek_l": [
+            82.0,
+            86.1,
+            138.2
+          ],
+          "skin_cheek_r": [
+            119.2,
+            123.5,
+            164.1
+          ],
+          "skin_forehead": [
+            73.2,
+            78.8,
+            118.6
+          ],
+          "lips": [
+            87.5,
+            85.1,
+            155.2
+          ],
+          "iris_l": [
+            28.4,
+            31.1,
+            49.9
+          ],
+          "iris_r": [
+            60.1,
+            62.2,
+            72.2
+          ],
+          "hair": [
+            5.5,
+            14.5,
+            6.2
+          ]
+        }
+      },
+      {
+        "file": "IMG-20260922-WA0077.jpg",
+        "rotation": 90,
+        "metrics": {
+          "face_index": 1.1853,
+          "interocular": 0.4466,
+          "inner_canthal": 0.2412,
+          "eye_width": 0.2097,
+          "eye_aspect": 0.3963,
+          "nose_width": 0.2901,
+          "nose_length": 0.3489,
+          "mouth_width": 0.3113,
+          "upper_lip": 0.1636,
+          "lower_lip": 0.2874,
+          "lip_fullness": 0.4561,
+          "chin_height": 0.1461,
+          "jaw_width": 0.7535,
+          "brow_eye_gap": 0.141,
+          "brow_gap": 0.2587,
+          "lower_face": 0.317,
+          "midface": 0.4696,
+          "yaw": 0.3927,
+          "roll_deg": -17.6549
+        },
+        "quality": {
+          "face_px": 425.0,
+          "blur": 24.54,
+          "luma": 90.63,
+          "clip_hi": 0.0,
+          "clip_lo": 0.0,
+          "interocular_px": 190.77
+        },
+        "colour": {
+          "skin_cheek_l": [
+            80.2,
+            102.0,
+            151.8
+          ],
+          "skin_cheek_r": [
+            106.6,
+            116.9,
+            163.9
+          ],
+          "skin_forehead": [
+            97.4,
+            114.8,
+            149.9
+          ],
+          "lips": [
+            50.7,
+            68.0,
+            139.7
+          ],
+          "iris_l": [
+            19.3,
+            39.3,
+            50.3
+          ],
+          "iris_r": [
+            23.3,
+            43.6,
+            57.7
+          ]
+        }
+      },
+      {
+        "file": "IMG-20260922-WA0078.jpg",
+        "rotation": 0,
+        "metrics": {
+          "face_index": 1.0972,
+          "interocular": 0.5073,
+          "inner_canthal": 0.2834,
+          "eye_width": 0.1681,
+          "eye_aspect": 0.3314,
+          "nose_width": 0.3352,
+          "nose_length": 0.3523,
+          "mouth_width": 0.4079,
+          "upper_lip": 0.0623,
+          "lower_lip": 0.1504,
+          "lip_fullness": 0.4031,
+          "chin_height": 0.1029,
+          "jaw_width": 0.7931,
+          "brow_eye_gap": 0.1546,
+          "brow_gap": 0.2884,
+          "lower_face": 0.3264,
+          "midface": 0.4735,
+          "yaw": 0.2569,
+          "roll_deg": 29.2964
+        },
+        "quality": {
+          "face_px": 682.0,
+          "blur": 4.66,
+          "luma": 61.59,
+          "clip_hi": 0.0,
+          "clip_lo": 0.07,
+          "interocular_px": 416.8
+        },
+        "colour": {
+          "skin_cheek_l": [
+            119.4,
+            178.4,
+            107.7
+          ],
+          "skin_cheek_r": [
+            78.0,
+            109.6,
+            85.4
+          ],
+          "skin_forehead": [
+            7.7,
+            7.6,
+            10.8
+          ],
+          "lips": [
+            123.3,
+            196.3,
+            116.0
+          ],
+          "iris_l": [
+            22.1,
+            15.3,
+            26.8
+          ],
+          "hair": [
+            3.9,
+            5.1,
+            5.1
+          ]
+        }
+      },
+      {
+        "file": "IMG-20260922-WA0079.jpg",
+        "rotation": 90,
+        "metrics": {
+          "face_index": 1.1705,
+          "interocular": 0.4888,
+          "inner_canthal": 0.2908,
+          "eye_width": 0.1949,
+          "eye_aspect": 0.3322,
+          "nose_width": 0.3313,
+          "nose_length": 0.3374,
+          "mouth_width": 0.4133,
+          "upper_lip": 0.0663,
+          "lower_lip": 0.1515,
+          "lip_fullness": 0.4281,
+          "chin_height": 0.1247,
+          "jaw_width": 0.7882,
+          "brow_eye_gap": 0.1208,
+          "brow_gap": 0.1961,
+          "lower_face": 0.3323,
+          "midface": 0.4506,
+          "yaw": 0.1383,
+          "roll_deg": -3.9031
+        },
+        "quality": {
+          "face_px": 608.0,
+          "blur": 7.55,
+          "luma": 68.08,
+          "clip_hi": 0.0,
+          "clip_lo": 0.08,
+          "interocular_px": 313.05
+        },
+        "colour": {
+          "skin_cheek_l": [
+            104.2,
+            118.0,
+            104.0
+          ],
+          "skin_cheek_r": [
+            129.6,
+            180.7,
+            122.2
+          ],
+          "lips": [
+            130.5,
+            168.6,
+            120.2
+          ],
+          "iris_l": [
+            25.4,
+            12.0,
+            25.0
+          ],
+          "iris_r": [
+            30.8,
+            16.9,
+            33.1
+          ]
+        }
+      },
+      {
+        "file": "IMG-20260922-WA0081.jpg",
+        "rotation": 0,
+        "metrics": {
+          "face_index": 1.2026,
+          "interocular": 0.5,
+          "inner_canthal": 0.3,
+          "eye_width": 0.2034,
+          "eye_aspect": 0.3452,
+          "nose_width": 0.3504,
+          "nose_length": 0.3447,
+          "mouth_width": 0.3704,
+          "upper_lip": 0.1099,
+          "lower_lip": 0.1692,
+          "lip_fullness": 0.4242,
+          "chin_height": 0.1129,
+          "jaw_width": 0.7998,
+          "brow_eye_gap": 0.1485,
+          "brow_gap": 0.2084,
+          "lower_face": 0.3318,
+          "midface": 0.4677,
+          "yaw": 0.144,
+          "roll_deg": 9.8326
+        },
+        "quality": {
+          "face_px": 695.0,
+          "blur": 6.09,
+          "luma": 63.01,
+          "clip_hi": 0.0,
+          "clip_lo": 0.04,
+          "interocular_px": 363.26
+        },
+        "colour": {
+          "skin_cheek_l": [
+            67.9,
+            62.5,
+            97.1
+          ],
+          "skin_cheek_r": [
+            108.2,
+            115.0,
+            133.5
+          ],
+          "skin_forehead": [
+            83.3,
+            83.3,
+            95.5
+          ],
+          "lips": [
+            84.2,
+            90.0,
+            121.4
+          ],
+          "iris_l": [
+            22.3,
+            6.7,
+            29.9
+          ],
+          "iris_r": [
+            26.6,
+            8.3,
+            34.0
+          ],
+          "hair": [
+            5.2,
+            3.3,
+            5.7
+          ]
+        }
+      },
+      {
+        "file": "IMG-20260922-WA0082.jpg",
+        "rotation": 90,
+        "metrics": {
+          "face_index": 1.2263,
+          "interocular": 0.4313,
+          "inner_canthal": 0.2174,
+          "eye_width": 0.2109,
+          "eye_aspect": 0.3462,
+          "nose_width": 0.2952,
+          "nose_length": 0.3341,
+          "mouth_width": 0.3396,
+          "upper_lip": 0.1801,
+          "lower_lip": 0.3071,
+          "lip_fullness": 0.4956,
+          "chin_height": 0.1585,
+          "jaw_width": 0.7954,
+          "brow_eye_gap": 0.1309,
+          "brow_gap": 0.212,
+          "lower_face": 0.3564,
+          "midface": 0.4449,
+          "yaw": 0.5604,
+          "roll_deg": 0.3166
+        },
+        "quality": {
+          "face_px": 437.0,
+          "blur": 15.26,
+          "luma": 100.66,
+          "clip_hi": 0.0,
+          "clip_lo": 0.0,
+          "interocular_px": 170.49
+        },
+        "colour": {
+          "skin_cheek_l": [
+            107.8,
+            123.2,
+            170.2
+          ],
+          "skin_cheek_r": [
+            77.6,
+            86.3,
+            105.1
+          ],
+          "skin_forehead": [
+            46.3,
+            54.8,
+            77.5
+          ],
+          "lips": [
+            85.1,
+            90.6,
+            152.4
+          ],
+          "iris_l": [
+            46.3,
+            52.7,
+            72.2
+          ],
+          "iris_r": [
+            29.1,
+            33.7,
+            41.0
+          ]
+        }
+      },
+      {
+        "file": "IMG-20260922-WA0083.jpg",
+        "rotation": 90,
+        "metrics": {
+          "face_index": 1.278,
+          "interocular": 0.4531,
+          "inner_canthal": 0.2591,
+          "eye_width": 0.1999,
+          "eye_aspect": 0.3241,
+          "nose_width": 0.3075,
+          "nose_length": 0.3065,
+          "mouth_width": 0.3546,
+          "upper_lip": 0.1934,
+          "lower_lip": 0.29,
+          "lip_fullness": 0.4781,
+          "chin_height": 0.1776,
+          "jaw_width": 0.8018,
+          "brow_eye_gap": 0.1402,
+          "brow_gap": 0.2631,
+          "lower_face": 0.4093,
+          "midface": 0.4145,
+          "yaw": 0.66,
+          "roll_deg": -10.7679
+        },
+        "quality": {
+          "face_px": 443.0,
+          "blur": 6.59,
+          "luma": 82.92,
+          "clip_hi": 0.0,
+          "clip_lo": 0.0,
+          "interocular_px": 179.55
+        },
+        "colour": {
+          "skin_cheek_l": [
+            155.2,
+            141.4,
+            145.8
+          ],
+          "skin_cheek_r": [
+            85.6,
+            95.1,
+            98.3
+          ],
+          "skin_forehead": [
+            65.1,
+            76.1,
+            78.8
+          ],
+          "lips": [
+            109.6,
+            105.8,
+            127.1
+          ],
+          "iris_l": [
+            30.8,
+            26.1,
+            39.8
+          ],
+          "iris_r": [
+            24.0,
+            27.3,
+            39.8
+          ]
+        }
+      },
+      {
+        "file": "IMG-20260922-WA0085.jpg",
+        "rotation": 90,
+        "metrics": {
+          "face_index": 1.2778,
+          "interocular": 0.4248,
+          "inner_canthal": 0.2408,
+          "eye_width": 0.1946,
+          "eye_aspect": 0.4091,
+          "nose_width": 0.2958,
+          "nose_length": 0.3307,
+          "mouth_width": 0.3245,
+          "upper_lip": 0.191,
+          "lower_lip": 0.2993,
+          "lip_fullness": 0.4922,
+          "chin_height": 0.1716,
+          "jaw_width": 0.799,
+          "brow_eye_gap": 0.1455,
+          "brow_gap": 0.2098,
+          "lower_face": 0.3713,
+          "midface": 0.4474,
+          "yaw": 0.5899,
+          "roll_deg": 1.9426
+        },
+        "quality": {
+          "face_px": 347.0,
+          "blur": 28.51,
+          "luma": 79.77,
+          "clip_hi": 0.0,
+          "clip_lo": 0.0,
+          "interocular_px": 134.64
+        },
+        "colour": {
+          "skin_cheek_l": [
+            90.8,
+            98.4,
+            146.6
+          ],
+          "skin_cheek_r": [
+            100.5,
+            105.6,
+            140.7
+          ],
+          "skin_forehead": [
+            55.6,
+            54.9,
+            66.4
+          ],
+          "lips": [
+            69.3,
+            72.5,
+            130.8
+          ],
+          "iris_l": [
+            42.0,
+            41.4,
+            59.4
+          ],
+          "iris_r": [
+            44.9,
+            45.6,
+            65.4
+          ]
+        }
+      },
+      {
+        "file": "IMG-20260922-WA0087.jpg",
+        "rotation": 90,
+        "metrics": {
+          "face_index": 1.2025,
+          "interocular": 0.5005,
+          "inner_canthal": 0.2819,
+          "eye_width": 0.1997,
+          "eye_aspect": 0.2775,
+          "nose_width": 0.2986,
+          "nose_length": 0.3217,
+          "mouth_width": 0.3847,
+          "upper_lip": 0.1281,
+          "lower_lip": 0.2085,
+          "lip_fullness": 0.33,
+          "chin_height": 0.1769,
+          "jaw_width": 0.7961,
+          "brow_eye_gap": 0.128,
+          "brow_gap": 0.2168,
+          "lower_face": 0.365,
+          "midface": 0.4307,
+          "yaw": 0.2714,
+          "roll_deg": -17.555
+        },
+        "quality": {
+          "face_px": 434.0,
+          "blur": 22.19,
+          "luma": 87.58,
+          "clip_hi": 0.0,
+          "clip_lo": 0.0,
+          "interocular_px": 213.75
+        },
+        "colour": {
+          "skin_cheek_l": [
+            173.7,
+            160.3,
+            122.6
+          ],
+          "skin_cheek_r": [
+            151.2,
+            148.8,
+            116.4
+          ],
+          "skin_forehead": [
+            86.2,
+            85.2,
+            69.2
+          ],
+          "lips": [
+            131.3,
+            120.9,
+            109.6
+          ],
+          "iris_l": [
+            22.5,
+            22.9,
+            26.0
+          ],
+          "iris_r": [
+            30.5,
+            28.0,
+            28.8
+          ]
+        }
+      },
+      {
+        "file": "IMG-20260922-WA0088.jpg",
+        "rotation": 90,
+        "metrics": {
+          "face_index": 1.2273,
+          "interocular": 0.4505,
+          "inner_canthal": 0.2527,
+          "eye_width": 0.2068,
+          "eye_aspect": 0.3143,
+          "nose_width": 0.3156,
+          "nose_length": 0.3161,
+          "mouth_width": 0.3566,
+          "upper_lip": 0.2216,
+          "lower_lip": 0.3071,
+          "lip_fullness": 0.5474,
+          "chin_height": 0.1752,
+          "jaw_width": 0.794,
+          "brow_eye_gap": 0.1467,
+          "brow_gap": 0.2579,
+          "lower_face": 0.4012,
+          "midface": 0.4352,
+          "yaw": 0.479,
+          "roll_deg": 4.4291
+        },
+        "quality": {
+          "face_px": 433.0,
+          "blur": 76.47,
+          "luma": 115.36,
+          "clip_hi": 0.0,
+          "clip_lo": 0.02,
+          "interocular_px": 182.59
+        },
+        "colour": {
+          "skin_cheek_l": [
+            189.0,
+            192.3,
+            231.6
+          ],
+          "skin_cheek_r": [
+            57.0,
+            63.4,
+            97.5
+          ],
+          "skin_forehead": [
+            51.3,
+            48.3,
+            51.4
+          ],
+          "lips": [
+            93.1,
+            91.6,
+            145.7
+          ],
+          "iris_l": [
+            37.0,
+            34.2,
+            38.8
+          ],
+          "iris_r": [
+            22.8,
+            19.1,
+            23.1
+          ]
+        }
+      },
+      {
+        "file": "IMG-20260922-WA0089.jpg",
+        "rotation": 90,
+        "metrics": {
+          "face_index": 1.2179,
+          "interocular": 0.4311,
+          "inner_canthal": 0.2162,
+          "eye_width": 0.2009,
+          "eye_aspect": 0.374,
+          "nose_width": 0.268,
+          "nose_length": 0.3194,
+          "mouth_width": 0.3157,
+          "upper_lip": 0.1676,
+          "lower_lip": 0.3116,
+          "lip_fullness": 0.4772,
+          "chin_height": 0.1514,
+          "jaw_width": 0.7784,
+          "brow_eye_gap": 0.125,
+          "brow_gap": 0.2248,
+          "lower_face": 0.3621,
+          "midface": 0.425,
+          "yaw": 0.5354,
+          "roll_deg": 4.0513
+        },
+        "quality": {
+          "face_px": 341.0,
+          "blur": 45.12,
+          "luma": 106.95,
+          "clip_hi": 0.0,
+          "clip_lo": 0.0,
+          "interocular_px": 133.49
+        },
+        "colour": {
+          "skin_cheek_l": [
+            140.1,
+            139.2,
+            192.7
+          ],
+          "skin_cheek_r": [
+            119.7,
+            120.4,
+            176.0
+          ],
+          "skin_forehead": [
+            97.3,
+            95.3,
+            126.9
+          ],
+          "lips": [
+            103.1,
+            93.2,
+            169.1
+          ],
+          "iris_l": [
+            58.4,
+            54.4,
+            71.8
+          ],
+          "iris_r": [
+            49.6,
+            38.7,
+            58.0
+          ],
+          "hair": [
+            23.4,
+            22.0,
+            13.8
+          ]
+        }
+      },
+      {
+        "file": "IMG-20260922-WA0090.jpg",
+        "rotation": 90,
+        "metrics": {
+          "face_index": 1.2225,
+          "interocular": 0.4457,
+          "inner_canthal": 0.2616,
+          "eye_width": 0.1954,
+          "eye_aspect": 0.2421,
+          "nose_width": 0.3137,
+          "nose_length": 0.3259,
+          "mouth_width": 0.3534,
+          "upper_lip": 0.1858,
+          "lower_lip": 0.2667,
+          "lip_fullness": 0.4504,
+          "chin_height": 0.1769,
+          "jaw_width": 0.797,
+          "brow_eye_gap": 0.151,
+          "brow_gap": 0.2541,
+          "lower_face": 0.3827,
+          "midface": 0.4434,
+          "yaw": 0.4724,
+          "roll_deg": -2.6628
+        },
+        "quality": {
+          "face_px": 357.0,
+          "blur": 52.19,
+          "luma": 127.08,
+          "clip_hi": 0.0,
+          "clip_lo": 0.12,
+          "interocular_px": 148.89
+        },
+        "colour": {
+          "skin_cheek_l": [
+            166.7,
+            167.8,
+            201.0
+          ],
+          "skin_cheek_r": [
+            127.3,
+            135.9,
+            170.0
+          ],
+          "skin_forehead": [
+            172.4,
+            179.5,
+            191.8
+          ],
+          "lips": [
+            104.2,
+            105.1,
+            170.0
+          ],
+          "iris_l": [
+            38.2,
+            45.7,
+            64.5
+          ],
+          "iris_r": [
+            32.4,
+            42.5,
+            57.8
+          ]
+        }
+      },
+      {
+        "file": "IMG-20260922-WA0092.jpg",
+        "rotation": 270,
+        "metrics": {
+          "face_index": 1.2095,
+          "interocular": 0.4293,
+          "inner_canthal": 0.2788,
+          "eye_width": 0.1697,
+          "eye_aspect": 0.345,
+          "nose_width": 0.3235,
+          "nose_length": 0.2719,
+          "mouth_width": 0.387,
+          "upper_lip": 0.2185,
+          "lower_lip": 0.2022,
+          "lip_fullness": 0.4402,
+          "chin_height": 0.2375,
+          "jaw_width": 0.8274,
+          "brow_eye_gap": 0.1087,
+          "brow_gap": 0.2298,
+          "lower_face": 0.4584,
+          "midface": 0.3575,
+          "yaw": 0.4846,
+          "roll_deg": 88.4343
+        },
+        "quality": {
+          "face_px": 322.0,
+          "blur": 15.25,
+          "luma": 111.22,
+          "clip_hi": 0.0,
+          "clip_lo": 0.0,
+          "interocular_px": 202.51
+        },
+        "colour": {
+          "skin_cheek_l": [
+            132.6,
+            138.5,
+            137.5
+          ],
+          "skin_forehead": [
+            80.1,
+            82.0,
+            82.2
+          ],
+          "lips": [
+            104.9,
+            109.7,
+            114.8
+          ],
+          "iris_l": [
+            51.0,
+            46.5,
+            49.3
+          ],
+          "hair": [
+            32.0,
+            33.2,
+            39.0
+          ]
+        }
+      },
+      {
+        "file": "IMG-20260922-WA0093.jpg",
+        "rotation": 90,
+        "metrics": {
+          "face_index": 1.2402,
+          "interocular": 0.444,
+          "inner_canthal": 0.259,
+          "eye_width": 0.1972,
+          "eye_aspect": 0.2918,
+          "nose_width": 0.3273,
+          "nose_length": 0.3294,
+          "mouth_width": 0.4066,
+          "upper_lip": 0.0839,
+          "lower_lip": 0.1775,
+          "lip_fullness": 0.4149,
+          "chin_height": 0.1581,
+          "jaw_width": 0.7975,
+          "brow_eye_gap": 0.1277,
+          "brow_gap": 0.2072,
+          "lower_face": 0.3712,
+          "midface": 0.4359,
+          "yaw": 0.4729,
+          "roll_deg": 0.2004
+        },
+        "quality": {
+          "face_px": 407.0,
+          "blur": 14.75,
+          "luma": 102.07,
+          "clip_hi": 0.0,
+          "clip_lo": 0.0,
+          "interocular_px": 170.24
+        },
+        "colour": {
+          "skin_cheek_l": [
+            153.7,
+            156.9,
+            142.3
+          ],
+          "skin_cheek_r": [
+            134.3,
+            137.1,
+            137.2
+          ],
+          "skin_forehead": [
+            158.3,
+            172.7,
+            146.0
+          ],
+          "lips": [
+            124.1,
+            126.6,
+            135.7
+          ],
+          "iris_l": [
+            62.6,
+            58.0,
+            66.8
+          ],
+          "iris_r": [
+            54.6,
+            51.4,
+            65.3
+          ]
+        }
+      },
+      {
+        "file": "IMG-20260922-WA0096.jpg",
+        "rotation": 90,
+        "metrics": {
+          "face_index": 1.1994,
+          "interocular": 0.4461,
+          "inner_canthal": 0.2442,
+          "eye_width": 0.2074,
+          "eye_aspect": 0.3486,
+          "nose_width": 0.2917,
+          "nose_length": 0.3505,
+          "mouth_width": 0.3231,
+          "upper_lip": 0.1572,
+          "lower_lip": 0.2409,
+          "lip_fullness": 0.3988,
+          "chin_height": 0.146,
+          "jaw_width": 0.7891,
+          "brow_eye_gap": 0.1251,
+          "brow_gap": 0.2348,
+          "lower_face": 0.3275,
+          "midface": 0.4695,
+          "yaw": 0.5352,
+          "roll_deg": -4.6242
+        },
+        "quality": {
+          "face_px": 494.0,
+          "blur": 53.11,
+          "luma": 93.86,
+          "clip_hi": 0.0,
+          "clip_lo": 0.07,
+          "interocular_px": 232.93
+        },
+        "colour": {
+          "skin_cheek_l": [
+            209.9,
+            190.3,
+            191.9
+          ],
+          "skin_cheek_r": [
+            32.6,
+            38.3,
+            47.3
+          ],
+          "lips": [
+            27.7,
+            29.0,
+            37.4
+          ],
+          "iris_l": [
+            14.5,
+            14.5,
+            23.3
+          ],
+          "iris_r": [
+            1.2,
+            3.1,
+            10.8
+          ]
+        }
+      },
+      {
+        "file": "IMG-20260922-WA0097.jpg",
+        "rotation": 0,
+        "metrics": {
+          "face_index": 1.1946,
+          "interocular": 0.4737,
+          "inner_canthal": 0.2526,
+          "eye_width": 0.2009,
+          "eye_aspect": 0.3573,
+          "nose_width": 0.2999,
+          "nose_length": 0.355,
+          "mouth_width": 0.3089,
+          "upper_lip": 0.1718,
+          "lower_lip": 0.2604,
+          "lip_fullness": 0.4345,
+          "chin_height": 0.1264,
+          "jaw_width": 0.7614,
+          "brow_eye_gap": 0.1425,
+          "brow_gap": 0.2762,
+          "lower_face": 0.3105,
+          "midface": 0.4673,
+          "yaw": 0.341,
+          "roll_deg": 9.8844
+        },
+        "quality": {
+          "face_px": 502.0,
+          "blur": 50.13,
+          "luma": 102.32,
+          "clip_hi": 0.0,
+          "clip_lo": 0.04,
+          "interocular_px": 219.17
+        },
+        "colour": {
+          "skin_cheek_l": [
+            159.5,
+            147.5,
+            198.0
+          ],
+          "skin_cheek_r": [
+            65.0,
+            57.2,
+            99.0
+          ],
+          "skin_forehead": [
+            78.2,
+            70.9,
+            71.9
+          ],
+          "lips": [
+            127.0,
+            113.2,
+            170.9
+          ],
+          "iris_l": [
+            78.2,
+            72.0,
+            84.1
+          ],
+          "iris_r": [
+            33.5,
+            25.2,
+            45.6
+          ],
+          "hair": [
+            4.1,
+            5.7,
+            2.6
+          ]
+        }
+      },
+      {
+        "file": "IMG-20260922-WA0098.jpg",
+        "rotation": 90,
+        "metrics": {
+          "face_index": 1.2493,
+          "interocular": 0.5015,
+          "inner_canthal": 0.278,
+          "eye_width": 0.2023,
+          "eye_aspect": 0.3352,
+          "nose_width": 0.2983,
+          "nose_length": 0.3273,
+          "mouth_width": 0.3352,
+          "upper_lip": 0.2119,
+          "lower_lip": 0.2993,
+          "lip_fullness": 0.5062,
+          "chin_height": 0.1384,
+          "jaw_width": 0.7671,
+          "brow_eye_gap": 0.1534,
+          "brow_gap": 0.269,
+          "lower_face": 0.3673,
+          "midface": 0.4535,
+          "yaw": 0.5629,
+          "roll_deg": -6.1672
+        },
+        "quality": {
+          "face_px": 436.0,
+          "blur": 67.7,
+          "luma": 131.95,
+          "clip_hi": 0.0,
+          "clip_lo": 0.0,
+          "interocular_px": 200.47
+        },
+        "colour": {
+          "skin_cheek_l": [
+            172.1,
+            171.3,
+            191.1
+          ],
+          "skin_cheek_r": [
+            147.0,
+            157.4,
+            175.7
+          ],
+          "skin_forehead": [
+            113.6,
+            119.9,
+            137.4
+          ],
+          "lips": [
+            131.5,
+            124.2,
+            176.5
+          ],
+          "iris_l": [
+            43.0,
+            50.3,
+            67.5
+          ],
+          "iris_r": [
+            62.2,
+            69.6,
+            83.8
+          ]
+        }
+      },
+      {
+        "file": "IMG-20260922-WA0099.jpg",
+        "rotation": 180,
+        "metrics": {
+          "face_index": 1.1659,
+          "interocular": 0.3941,
+          "inner_canthal": 0.2528,
+          "eye_width": 0.1749,
+          "eye_aspect": 0.3124,
+          "nose_width": 0.3069,
+          "nose_length": 0.3026,
+          "mouth_width": 0.36,
+          "upper_lip": 0.1348,
+          "lower_lip": 0.1838,
+          "lip_fullness": 0.3235,
+          "chin_height": 0.2735,
+          "jaw_width": 0.8085,
+          "brow_eye_gap": 0.1231,
+          "brow_gap": 0.2363,
+          "lower_face": 0.4413,
+          "midface": 0.4038,
+          "yaw": 0.6675,
+          "roll_deg": 35.3378
+        },
+        "quality": {
+          "face_px": 400.0,
+          "blur": 1159.16,
+          "luma": 207.59,
+          "clip_hi": 0.29,
+          "clip_lo": 0.0,
+          "interocular_px": 129.16
+        },
+        "colour": {
+          "skin_cheek_l": [
+            266.7,
+            283.7,
+            221.1
+          ],
+          "skin_cheek_r": [
+            193.5,
+            163.1,
+            184.6
+          ],
+          "skin_forehead": [
+            262.5,
+            270.3,
+            217.7
+          ],
+          "lips": [
+            216.5,
+            194.4,
+            188.9
+          ],
+          "iris_l": [
+            211.2,
+            194.4,
+            176.3
+          ],
+          "iris_r": [
+            111.9,
+            93.3,
+            155.8
+          ],
+          "hair": [
+            17.8,
+            21.2,
+            19.2
+          ]
+        }
+      },
+      {
+        "file": "IMG-20260922-WA0100.jpg",
+        "rotation": 0,
+        "metrics": {
+          "face_index": 1.0284,
+          "interocular": 0.5554,
+          "inner_canthal": 0.3016,
+          "eye_width": 0.1879,
+          "eye_aspect": 0.2943,
+          "nose_width": 0.3167,
+          "nose_length": 0.3076,
+          "mouth_width": 0.3621,
+          "upper_lip": 0.1003,
+          "lower_lip": 0.1321,
+          "lip_fullness": 0.2435,
+          "chin_height": 0.2169,
+          "jaw_width": 0.803,
+          "brow_eye_gap": 0.1093,
+          "brow_gap": 0.2065,
+          "lower_face": 0.3989,
+          "midface": 0.4078,
+          "yaw": -0.0601,
+          "roll_deg": -7.8007
+        },
+        "quality": {
+          "face_px": 430.0,
+          "blur": 33.53,
+          "luma": 94.95,
+          "clip_hi": 0.0,
+          "clip_lo": 0.0,
+          "interocular_px": 226.77
+        },
+        "colour": {
+          "skin_cheek_l": [
+            173.2,
+            168.5,
+            163.1
+          ],
+          "skin_cheek_r": [
+            58.7,
+            62.3,
+            74.3
+          ],
+          "skin_forehead": [
+            89.6,
+            104.2,
+            135.2
+          ],
+          "lips": [
+            89.6,
+            88.7,
+            109.4
+          ],
+          "iris_l": [
+            35.8,
+            39.9,
+            43.4
+          ],
+          "iris_r": [
+            9.0,
+            13.6,
+            14.5
+          ],
+          "hair": [
+            12.9,
+            20.5,
+            43.4
+          ]
+        }
+      },
+      {
+        "file": "IMG-20260928-WA0042.jpg",
+        "rotation": 0,
+        "metrics": {
+          "face_index": 1.2796,
+          "interocular": 0.4957,
+          "inner_canthal": 0.2682,
+          "eye_width": 0.2174,
+          "eye_aspect": 0.3094,
+          "nose_width": 0.3219,
+          "nose_length": 0.3425,
+          "mouth_width": 0.3705,
+          "upper_lip": 0.1289,
+          "lower_lip": 0.2212,
+          "lip_fullness": 0.3472,
+          "chin_height": 0.1396,
+          "jaw_width": 0.79,
+          "brow_eye_gap": 0.1527,
+          "brow_gap": 0.2453,
+          "lower_face": 0.324,
+          "midface": 0.4596,
+          "yaw": 0.396,
+          "roll_deg": 12.948
+        },
+        "quality": {
+          "face_px": 567.0,
+          "blur": 22.09,
+          "luma": 100.03,
+          "clip_hi": 0.0,
+          "clip_lo": 0.0,
+          "interocular_px": 243.77
+        },
+        "colour": {
+          "skin_cheek_l": [
+            172.1,
+            171.8,
+            182.6
+          ],
+          "skin_cheek_r": [
+            101.4,
+            105.9,
+            135.3
+          ],
+          "skin_forehead": [
+            100.2,
+            104.8,
+            129.6
+          ],
+          "lips": [
+            71.9,
+            73.5,
+            122.3
+          ],
+          "iris_l": [
+            21.2,
+            25.9,
+            39.1
+          ],
+          "iris_r": [
+            13.0,
+            18.4,
+            26.9
+          ],
+          "hair": [
+            11.8,
+            19.5,
+            9.8
+          ]
+        }
+      },
+      {
+        "file": "IMG-20261120-WA0017.jpg",
+        "rotation": 90,
+        "metrics": {
+          "face_index": 1.175,
+          "interocular": 0.4843,
+          "inner_canthal": 0.2922,
+          "eye_width": 0.2113,
+          "eye_aspect": 0.3171,
+          "nose_width": 0.3158,
+          "nose_length": 0.3528,
+          "mouth_width": 0.371,
+          "upper_lip": 0.1776,
+          "lower_lip": 0.253,
+          "lip_fullness": 0.4316,
+          "chin_height": 0.1155,
+          "jaw_width": 0.7596,
+          "brow_eye_gap": 0.1386,
+          "brow_gap": 0.2331,
+          "lower_face": 0.3193,
+          "midface": 0.4775,
+          "yaw": 0.0224,
+          "roll_deg": -11.8531
+        },
+        "quality": {
+          "face_px": 504.0,
+          "blur": 13.09,
+          "luma": 103.4,
+          "clip_hi": 0.0,
+          "clip_lo": 0.01,
+          "interocular_px": 266.65
+        },
+        "colour": {
+          "skin_cheek_l": [
+            139.9,
+            148.9,
+            181.8
+          ],
+          "skin_cheek_r": [
+            112.9,
+            118.1,
+            164.7
+          ],
+          "lips": [
+            130.3,
+            134.5,
+            183.8
+          ],
+          "iris_l": [
+            42.5,
+            44.2,
+            61.6
+          ],
+          "iris_r": [
+            24.1,
+            22.6,
+            32.3
+          ]
+        }
+      },
+      {
+        "file": "IMG-20261120-WA0018.jpg",
+        "rotation": 90,
+        "metrics": {
+          "face_index": 1.2282,
+          "interocular": 0.471,
+          "inner_canthal": 0.2546,
+          "eye_width": 0.2047,
+          "eye_aspect": 0.3344,
+          "nose_width": 0.3089,
+          "nose_length": 0.3302,
+          "mouth_width": 0.3851,
+          "upper_lip": 0.1597,
+          "lower_lip": 0.2511,
+          "lip_fullness": 0.4171,
+          "chin_height": 0.1497,
+          "jaw_width": 0.7876,
+          "brow_eye_gap": 0.1355,
+          "brow_gap": 0.2231,
+          "lower_face": 0.3589,
+          "midface": 0.4455,
+          "yaw": 0.3295,
+          "roll_deg": -1.8716
+        },
+        "quality": {
+          "face_px": 378.0,
+          "blur": 28.5,
+          "luma": 101.99,
+          "clip_hi": 0.0,
+          "clip_lo": 0.0,
+          "interocular_px": 170.85
+        },
+        "colour": {
+          "skin_cheek_l": [
+            83.3,
+            84.1,
+            97.2
+          ],
+          "skin_cheek_r": [
+            129.5,
+            131.0,
+            157.8
+          ],
+          "skin_forehead": [
+            107.0,
+            113.9,
+            131.3
+          ],
+          "lips": [
+            135.1,
+            132.0,
+            162.0
+          ],
+          "iris_l": [
+            33.8,
+            37.3,
+            50.3
+          ],
+          "iris_r": [
+            13.5,
+            17.0,
+            27.3
+          ]
+        }
+      },
+      {
+        "file": "IMG-20261120-WA0019.jpg",
+        "rotation": 90,
+        "metrics": {
+          "face_index": 1.1737,
+          "interocular": 0.5006,
+          "inner_canthal": 0.2741,
+          "eye_width": 0.2207,
+          "eye_aspect": 0.3223,
+          "nose_width": 0.3059,
+          "nose_length": 0.3522,
+          "mouth_width": 0.3572,
+          "upper_lip": 0.1196,
+          "lower_lip": 0.2553,
+          "lip_fullness": 0.3779,
+          "chin_height": 0.106,
+          "jaw_width": 0.7596,
+          "brow_eye_gap": 0.1458,
+          "brow_gap": 0.2639,
+          "lower_face": 0.3107,
+          "midface": 0.4755,
+          "yaw": 0.0782,
+          "roll_deg": -17.8479
+        },
+        "quality": {
+          "face_px": 435.0,
+          "blur": 21.54,
+          "luma": 141.28,
+          "clip_hi": 0.0,
+          "clip_lo": 0.0,
+          "interocular_px": 239.9
+        },
+        "colour": {
+          "skin_cheek_l": [
+            207.2,
+            205.2,
+            221.7
+          ],
+          "skin_cheek_r": [
+            142.7,
+            149.0,
+            202.8
+          ],
+          "lips": [
+            142.7,
+            133.7,
+            207.6
+          ],
+          "iris_l": [
+            45.8,
+            53.1,
+            79.2
+          ],
+          "iris_r": [
+            25.0,
+            31.6,
+            49.1
+          ]
+        }
+      },
+      {
+        "file": "IMG-20261123-WA0022.jpg",
+        "rotation": 90,
+        "metrics": {
+          "face_index": 1.1888,
+          "interocular": 0.4578,
+          "inner_canthal": 0.243,
+          "eye_width": 0.2288,
+          "eye_aspect": 0.2483,
+          "nose_width": 0.3427,
+          "nose_length": 0.3324,
+          "mouth_width": 0.4345,
+          "upper_lip": 0.0701,
+          "lower_lip": 0.1701,
+          "lip_fullness": 0.4742,
+          "chin_height": 0.135,
+          "jaw_width": 0.7822,
+          "brow_eye_gap": 0.1277,
+          "brow_gap": 0.2268,
+          "lower_face": 0.3559,
+          "midface": 0.4431,
+          "yaw": 0.2182,
+          "roll_deg": -10.8907
+        },
+        "quality": {
+          "face_px": 456.0,
+          "blur": 20.58,
+          "luma": 91.2,
+          "clip_hi": 0.0,
+          "clip_lo": 0.0,
+          "interocular_px": 198.55
+        },
+        "colour": {
+          "skin_cheek_l": [
+            164.7,
+            156.4,
+            143.2
+          ],
+          "skin_cheek_r": [
+            182.6,
+            164.9,
+            146.9
+          ],
+          "skin_forehead": [
+            66.4,
+            74.2,
+            77.6
+          ],
+          "lips": [
+            158.3,
+            142.7,
+            141.7
+          ],
+          "iris_l": [
+            60.0,
+            66.2,
+            70.9
+          ],
+          "iris_r": [
+            25.5,
+            27.4,
+            33.6
+          ],
+          "hair": [
+            15.3,
+            19.4,
+            23.9
+          ]
+        }
+      },
+      {
+        "file": "IMG-20261124-WA0004.jpg",
+        "rotation": 90,
+        "metrics": {
+          "face_index": 1.1691,
+          "interocular": 0.4711,
+          "inner_canthal": 0.2704,
+          "eye_width": 0.2088,
+          "eye_aspect": 0.3514,
+          "nose_width": 0.3185,
+          "nose_length": 0.3382,
+          "mouth_width": 0.3292,
+          "upper_lip": 0.1569,
+          "lower_lip": 0.3143,
+          "lip_fullness": 0.489,
+          "chin_height": 0.1346,
+          "jaw_width": 0.7736,
+          "brow_eye_gap": 0.1401,
+          "brow_gap": 0.2589,
+          "lower_face": 0.3473,
+          "midface": 0.4575,
+          "yaw": 0.1918,
+          "roll_deg": -1.4636
+        },
+        "quality": {
+          "face_px": 517.0,
+          "blur": 51.5,
+          "luma": 107.92,
+          "clip_hi": 0.0,
+          "clip_lo": 0.0,
+          "interocular_px": 235.89
+        },
+        "colour": {
+          "skin_cheek_l": [
+            149.8,
+            156.6,
+            183.8
+          ],
+          "skin_cheek_r": [
+            123.9,
+            128.8,
+            184.8
+          ],
+          "skin_forehead": [
+            115.9,
+            125.7,
+            165.4
+          ],
+          "lips": [
+            108.9,
+            109.2,
+            182.9
+          ],
+          "iris_l": [
+            51.9,
+            57.7,
+            72.0
+          ],
+          "iris_r": [
+            50.9,
+            52.5,
+            70.0
+          ]
+        }
+      },
+      {
+        "file": "IMG-20261202-WA0072.jpg",
+        "rotation": 90,
+        "metrics": {
+          "face_index": 1.1832,
+          "interocular": 0.4579,
+          "inner_canthal": 0.255,
+          "eye_width": 0.2092,
+          "eye_aspect": 0.3376,
+          "nose_width": 0.299,
+          "nose_length": 0.3388,
+          "mouth_width": 0.3326,
+          "upper_lip": 0.1838,
+          "lower_lip": 0.2853,
+          "lip_fullness": 0.4699,
+          "chin_height": 0.1161,
+          "jaw_width": 0.7711,
+          "brow_eye_gap": 0.1423,
+          "brow_gap": 0.2424,
+          "lower_face": 0.3388,
+          "midface": 0.4602,
+          "yaw": 0.3656,
+          "roll_deg": -2.9069
+        },
+        "quality": {
+          "face_px": 457.0,
+          "blur": 48.15,
+          "luma": 105.38,
+          "clip_hi": 0.0,
+          "clip_lo": 0.02,
+          "interocular_px": 197.64
+        },
+        "colour": {
+          "skin_cheek_l": [
+            140.4,
+            146.9,
+            191.7
+          ],
+          "skin_cheek_r": [
+            115.5,
+            122.3,
+            172.1
+          ],
+          "skin_forehead": [
+            105.6,
+            117.1,
+            154.5
+          ],
+          "lips": [
+            96.6,
+            99.7,
+            170.1
+          ],
+          "iris_l": [
+            31.9,
+            34.9,
+            52.8
+          ],
+          "iris_r": [
+            20.9,
+            21.6,
+            40.1
+          ]
+        }
+      }
+    ]
+  },
+  "features": {
+    "brow_eye_gap": {
+      "median": 0.1386,
+      "mad": 0.016,
+      "n": 32,
+      "n_rejected": 0,
+      "source": "photos"
+    },
+    "brow_gap": {
+      "median": 0.227,
+      "mad": 0.0275,
+      "n": 7,
+      "n_rejected": 0,
+      "source": "photos"
+    },
+    "chin_height": {
+      "median": 0.1461,
+      "mad": 0.0377,
+      "n": 31,
+      "n_rejected": 1,
+      "source": "photos"
+    },
+    "eye_aspect": {
+      "median": 0.3344,
+      "mad": 0.0279,
+      "n": 31,
+      "n_rejected": 1,
+      "source": "photos"
+    },
+    "eye_width": {
+      "median": 0.2113,
+      "mad": 0.0117,
+      "n": 7,
+      "n_rejected": 0,
+      "source": "photos"
+    },
+    "face_index": {
+      "median": 1.1721,
+      "mad": 0.0213,
+      "n": 6,
+      "n_rejected": 1,
+      "source": "photos"
+    },
+    "inner_canthal": {
+      "median": 0.2922,
+      "mad": 0.0116,
+      "n": 7,
+      "n_rejected": 0,
+      "source": "photos"
+    },
+    "interocular": {
+      "median": 0.4917,
+      "mad": 0.0116,
+      "n": 6,
+      "n_rejected": 1,
+      "source": "photos"
+    },
+    "jaw_width": {
+      "median": 0.7882,
+      "mad": 0.0424,
+      "n": 7,
+      "n_rejected": 0,
+      "source": "photos"
+    },
+    "lip_fullness": {
+      "median": 0.4281,
+      "mad": 0.0683,
+      "n": 31,
+      "n_rejected": 1,
+      "source": "photos"
+    },
+    "lower_face": {
+      "median": 0.3601,
+      "mad": 0.0416,
+      "n": 32,
+      "n_rejected": 0,
+      "source": "photos"
+    },
+    "lower_lip": {
+      "median": 0.246,
+      "mad": 0.0635,
+      "n": 32,
+      "n_rejected": 0,
+      "source": "photos"
+    },
+    "midface": {
+      "median": 0.4464,
+      "mad": 0.0313,
+      "n": 32,
+      "n_rejected": 0,
+      "source": "photos"
+    },
+    "mouth_width": {
+      "median": 0.3704,
+      "mad": 0.0196,
+      "n": 7,
+      "n_rejected": 0,
+      "source": "photos"
+    },
+    "nose_length": {
+      "median": 0.3324,
+      "mad": 0.0182,
+      "n": 31,
+      "n_rejected": 1,
+      "source": "photos"
+    },
+    "nose_width": {
+      "median": 0.3167,
+      "mad": 0.0197,
+      "n": 7,
+      "n_rejected": 0,
+      "source": "photos"
+    },
+    "roll_deg": {
+      "median": -2.2672,
+      "mad": 9.6479,
+      "n": 30,
+      "n_rejected": 2,
+      "source": "photos"
+    },
+    "upper_lip": {
+      "median": 0.156,
+      "mad": 0.0428,
+      "n": 32,
+      "n_rejected": 0,
+      "source": "photos"
+    },
+    "yaw": {
+      "median": 0.3927,
+      "mad": 0.2116,
+      "n": 31,
+      "n_rejected": 1,
+      "source": "photos"
+    }
+  },
+  "colours": {
+    "hair": {
+      "bgr": [
+        15.3,
+        19.5,
+        13.8
+      ],
+      "srgb_hex": "#0d130f",
+      "lab": [
+        14,
+        -4,
+        2
+      ],
+      "n": 13,
+      "spread": [
+        12.5,
+        13.0,
+        13.8
+      ]
+    },
+    "iris_l": {
+      "bgr": [
+        42.2,
+        39.6,
+        50.3
+      ],
+      "srgb_hex": "#32272a",
+      "lab": [
+        43,
+        6,
+        0
+      ],
+      "n": 32,
+      "spread": [
+        33.6,
+        31.6,
+        28.5
+      ]
+    },
+    "iris_r": {
+      "bgr": [
+        30.7,
+        27.7,
+        39.9
+      ],
+      "srgb_hex": "#271b1e",
+      "lab": [
+        28,
+        7,
+        0
+      ],
+      "n": 30,
+      "spread": [
+        22.1,
+        20.4,
+        27.6
+      ]
+    },
+    "lips": {
+      "bgr": [
+        103.9,
+        104.8,
+        140.7
+      ],
+      "srgb_hex": "#8c6867",
+      "lab": [
+        121,
+        14,
+        6
+      ],
+      "n": 32,
+      "spread": [
+        36.4,
+        37.0,
+        36.0
+      ]
+    },
+    "skin_cheek_l": {
+      "bgr": [
+        140.3,
+        147.2,
+        154.8
+      ],
+      "srgb_hex": "#9a938c",
+      "lab": [
+        156,
+        1,
+        5
+      ],
+      "n": 32,
+      "spread": [
+        49.8,
+        48.0,
+        42.9
+      ]
+    },
+    "skin_cheek_r": {
+      "bgr": [
+        108.2,
+        116.9,
+        135.3
+      ],
+      "srgb_hex": "#87746c",
+      "lab": [
+        129,
+        6,
+        7
+      ],
+      "n": 31,
+      "spread": [
+        39.3,
+        39.1,
+        43.7
+      ]
+    },
+    "skin_forehead": {
+      "bgr": [
+        84.8,
+        84.3,
+        102.2
+      ],
+      "srgb_hex": "#665454",
+      "lab": [
+        96,
+        7,
+        3
+      ],
+      "n": 28,
+      "spread": [
+        49.2,
+        53.3,
+        50.5
+      ]
+    }
+  },
+  "rules": {
+    "max_yaw_for_width": 0.16,
+    "min_interocular_px": 46.0,
+    "note": "width ratios are only voted on by photographs within \u00b10.16 of frontal with at least 46px between the pupils"
+  }
+}
