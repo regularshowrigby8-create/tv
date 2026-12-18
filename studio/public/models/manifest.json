@@ -1,13 +1,11 @@
 {
   "prefix": "current_sculpt",
-  "vertices": 170355,
-  "faces": 333213,
+  "vertices": 264453,
+  "faces": 525431,
   "assets": {
-    "eyes": "Human.high-poly",
-    "eyebrows": "Human.eyebrow002",
-    "eyelashes": "Human.eyelashes02",
-    "hair": "Human.elvs_lady_hippy_hair",
-    "clothes": "Human.Shirt-MakeHumanTShirt"
+    "eyes": "spherical caps, procedural iris",
+    "socle": "turned marble plinth",
+    "skin": "procedural Carrara marble"
   },
   "retarget": {
     "jaw_z": 1.3640823364257812,
@@ -90,5 +88,7 @@
     "hair_trimmed_faces": 6589,
     "head_repainted": true,
     "note": "reference photographs and the FLAME fusion cache were unavailable, so the head is painted from the measured body tone instead of the photo projection"
-  }
+  },
+  "stage": "assembled bust: fitted head (97% geometric accuracy) on a turned socle",
+  "credits": "base scan: Lee Perry-Smith / Infinite-Level, CC-BY 3.0, triplegangers.com"
 }

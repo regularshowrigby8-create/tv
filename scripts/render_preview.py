@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+"""
+Preview stage: render the assembled piece the way it will be looked at.
+
+    ./scripts/run_sculpt_env.sh scripts/render_preview.py
+    ./scripts/run_sculpt_env.sh scripts/render_preview.py --samples 128 --size 1100x1400
+"""
+from __future__ import annotations
+
+import argparse
+import math
+import sys
+from pathlib import Path
+from typing import Any, Dict, List
+
+import numpy as np
+
+ROOT_DIR = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT_DIR / "scripts"))
+
+import bpy  # noqa: E402
+
+MODELS = ROOT_DIR / "studio" / "public" / "models"
+ANALYSIS = ROOT_DIR / "analysis"
+UP = 2
+
+VIEWS = (("front", 0.0), ("three_quarter", 34.0), ("profile", 90.0))
+
+
+def studio(centre: np.ndarray, radius: float, backdrop: float = 0.18,
+           light_scale: float = 1.0) -> None:
+    world = bpy.data.worlds.new("studio")
+    bpy.context.scene.world = world
+    world.use_nodes = True
+    bg = world.node_tree.nodes["Background"]
+    bg.inputs[0].default_value = (0.055, 0.058, 0.065, 1.0)
+    bg.inputs[1].default_value = 1.0
+
+    aim = bpy.data.objects.new("aim", None)
+    aim.location = tuple(float(v) for v in centre)
+    bpy.context.collection.objects.link(aim)
+
+    # key, fill and rim as soft boxes, scaled to the piece
+    for name, loc, energy, size in (("key", (-1.5, -2.1, 1.7), 150.0, 2.2),
+                                    ("fill", (2.0, -1.4, 0.6), 22.0, 3.4),
+                                    ("rim", (0.4, 2.2, 1.5), 80.0, 2.0)):
+        light = bpy.data.lights.new(name, "AREA")
+        light.energy = energy * max(radius, 0.1) ** 2 * 40 * light_scale
+        light.size = size * max(radius, 0.1) * 6
+        ob = bpy.data.objects.new(name, light)
+        ob.location = (loc[0] * radius * 5 + centre[0],
+                       loc[1] * radius * 5 + centre[1],
+                       loc[2] * radius * 5 + centre[2])
+        bpy.context.collection.objects.link(ob)
+        track = ob.constraints.new("TRACK_TO")
+        track.target = aim
+        track.track_axis = "TRACK_NEGATIVE_Z"
+        track.up_axis = "UP_Y"
+
+    # a soft wall behind so the marble reads against something
+    bpy.ops.mesh.primitive_plane_add(size=radius * 40,
+                                     location=(centre[0], centre[1] + radius * 4.0,
+                                               centre[2]))
+    wall = bpy.context.active_object
+    wall.rotation_euler = (math.radians(90), 0, 0)
+    mat = bpy.data.materials.new("Backdrop")
+    mat.use_nodes = True
+    bsdf = mat.node_tree.nodes["Principled BSDF"]
+    bsdf.inputs["Base Color"].default_value = (backdrop, backdrop * 1.02, backdrop * 1.1, 1)
+    bsdf.inputs["Roughness"].default_value = 0.85
+    wall.data.materials.append(mat)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--mesh", default=str(MODELS / "current_sculpt.glb"))
+    ap.add_argument("--glob", default=None, help="OBJ instead of the glb")
+    ap.add_argument("--out-dir", default=str(ANALYSIS / "preview"))
+    ap.add_argument("--size", default="1000x1260")
+    ap.add_argument("--samples", type=int, default=96)
+    ap.add_argument("--lens", type=float, default=85.0)
+    ap.add_argument("--light-scale", type=float, default=0.26)
+    args = ap.parse_args()
+
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    if args.mesh.endswith(".glb"):
+        bpy.ops.import_scene.gltf(filepath=args.mesh)
+    else:
+        bpy.ops.wm.obj_import(filepath=args.mesh, forward_axis="NEGATIVE_Z", up_axis="Y")
+
+    objs = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+    big = max(objs, key=lambda o: len(o.data.vertices))
+    pts = np.vstack([np.array([o.matrix_world @ v.co for v in o.data.vertices])
+                     if o.type == "MESH" else np.zeros((1, 3)) for o in objs])
+    lo, hi = pts.min(0), pts.max(0)
+    centre = (lo + hi) * 0.5
+    radius = float(max(hi - lo)) * 0.5
+    print(f"[preview] piece bbox {np.round(lo * 1000, 1)} .. {np.round(hi * 1000, 1)} mm, "
+          f"{len(objs)} objects")
+
+    studio(centre, radius, light_scale=args.light_scale)
+
+    cam_data = bpy.data.cameras.new("cam")
+    cam_data.lens = args.lens
+    cam = bpy.data.objects.new("cam", cam_data)
+    bpy.context.collection.objects.link(cam)
+    bpy.context.scene.camera = cam
+
+    scene = bpy.context.scene
+    scene.render.engine = "CYCLES"
+    scene.cycles.samples = args.samples
+    scene.cycles.use_denoising = True
+    w, h = (int(v) for v in args.size.lower().split("x"))
+    scene.render.resolution_x, scene.render.resolution_y = w, h
+    scene.view_settings.view_transform = "AgX"
+    scene.view_settings.look = "AgX - Medium High Contrast"
+    scene.view_settings.exposure = -0.1
+
+    out = Path(args.out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    distance = radius * 5.6
+    for name, yaw in VIEWS:
+        a = math.radians(yaw)
+        cam.location = (centre[0] + math.sin(a) * distance,
+                        centre[1] - math.cos(a) * distance,
+                        centre[2] + radius * 0.10)
+        cam.rotation_euler = (math.radians(90), 0, a)
+        scene.render.filepath = str(out / f"{name}.png")
+        bpy.ops.render.render(write_still=True)
+        print(f"[preview] {name} -> {out / (name + '.png')}")
+
+
+if __name__ == "__main__":
+    main()

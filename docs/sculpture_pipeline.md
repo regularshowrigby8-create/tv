@@ -10,7 +10,29 @@ scan, and a report for every stage.
 | 2. anatomical base | `scripts/scan_base.py` | a dense head scan, seated, levelled, subdivided with pore displacement, neck cropped → `studio/public/models/scan_base.obj`, `analysis/scan_base.npz` |
 | 3. fit to the subject | `scripts/fit_scan.py` | seam repair, landmark reprojection, eye apertures and lenses, vermilion sculpting, bounded anatomical fit → `studio/public/models/fitted_head.obj`, `analysis/fit_report.md` |
 | 4. inspect | `scripts/quality_inspection.py` | renders the mesh, measures it with the same landmark model, scores every feature against the photographs, checks geometry (non-manifold, density, symmetry) → `analysis/<run>/quality_report.md` |
-| 5. assemble | bust stage | neck, clavicle and chest grafted on; hair and socle; materials; export |
+| 5. hair | `scripts/sculpt_hair.py` | a mass over the skull that stops at the hairline and falls beside the face, cut with swept locks, fused into one solid → `studio/public/models/hair.obj` |
+| 6. assemble | `scripts/assemble_bust.py` | head cropped at the neck, joined to the hair, seated on a turned socle with a square plinth, marble and iris materials, GLB + OBJ export → `studio/public/models/current_sculpt.*`, `manifest.json` |
+| 7. preview | `scripts/render_preview.py` | three Cycles studio views at 85 mm — front, three-quarter, profile → `analysis/preview/*.png` |
+
+Stages 5–7 are the *making*. Stages 1–4 are the *measuring*, and they are
+closed: the fitted head sits at 97% on the geometric basis (see
+`analysis/fit_report.md`). What remains open is sculptural, not numerical, and
+`analysis/making_state.md` keeps an honest account of it.
+
+## How the hair is built
+
+The scan is bald, and a portrait of her that is bald is a portrait of someone
+else. The hair is therefore carved as geometry: a mass that samples the skull's
+radius by azimuth and height, stops at a hairline that is a curve rather than a
+texture mask, and falls past the jaw beside the face. Locks are swept along
+strands that start at the crown, taper to a point and rise 6–8 mm proud of the
+mass. Cap and locks are then fused with a 1.6 mm voxel remesh, because separate
+sheets and their open rims read as torn stone rather than as hair.
+
+Two mistakes worth remembering: the sweeps were first written in millimetres
+while the rest of the scene was in metres, which produced a hair mass 1 000× the
+size of the head; and a per-cell mask on the hairline left a staircase of torn
+cells along the brow, which is why the hairline is now a per-column sample.
 
 ## Measurement discipline
 
