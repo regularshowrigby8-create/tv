@@ -154,6 +154,7 @@ def _pbr_material(
     image: Optional[Path] = None,
     alpha_image: Optional[Path] = None,
     alpha_cut: float = 0.0,
+    specular: Optional[float] = None,
     use_vertex_color: bool = False,
 ) -> Any:
     mat = bpy.data.materials.new(name=name)
@@ -164,6 +165,11 @@ def _pbr_material(
     r, g, b = _srgb_to_linear(rgb)
     bsdf.inputs["Base Color"].default_value = (r, g, b, 1.0)
     bsdf.inputs["Roughness"].default_value = float(np.clip(roughness, 0.02, 0.99))
+    if specular is not None:
+        for key in ("Specular IOR Level", "Specular"):
+            if key in bsdf.inputs:
+                bsdf.inputs[key].default_value = float(np.clip(specular, 0.0, 1.0))
+                break
     if "Subsurface Weight" in bsdf.inputs and subsurface > 0:
         bsdf.inputs["Subsurface Weight"].default_value = float(subsurface)
         if "Subsurface Radius" in bsdf.inputs:
@@ -1345,10 +1351,10 @@ def _qa_studio(rig: Any, centre: np.ndarray, height: float, radius: float) -> No
     for ob in list(rig.children):
         if ob.type == "LIGHT":
             bpy.data.objects.remove(ob, do_unlink=True)
-    e = (radius / 0.55) ** 2 * 0.30
-    key = _qa_light("QAKey", "AREA", 165.0 * e, radius * 1.6,
-                    (-radius * 1.5, -radius * 2.2, height + radius * 1.4),
-                    centre, (1.0, 0.97, 0.93))
+    e = (radius / 0.55) ** 2 * 0.34
+    key = _qa_light("QAKey", "AREA", 165.0 * e, radius * 2.6,
+                    (-radius * 1.4, -radius * 2.0, height + radius * 1.3),
+                    centre, (1.0, 0.975, 0.94))
     fill = _qa_light("QAFill", "AREA", 70.0 * e, radius * 2.2,
                      (radius * 2.0, -radius * 1.6, height + radius * 0.2),
                      centre, (0.90, 0.94, 1.0))
@@ -1357,17 +1363,20 @@ def _qa_studio(rig: Any, centre: np.ndarray, height: float, radius: float) -> No
                     centre, (1.0, 0.98, 0.95))
     top = _qa_light("QATop", "AREA", 60.0 * e, radius * 2.0,
                     (0.0, 0.0, height + radius * 3.0), centre, (1.0, 1.0, 1.0))
-    for ob in (key, fill, rim, top):
+    bounce = _qa_light("QABounce", "AREA", 34.0 * e, radius * 2.4,
+                       (radius * 0.4, -radius * 1.2, centre[2] - radius * 1.1),
+                       centre, (1.0, 0.98, 0.96))
+    for ob in (key, fill, rim, top, bounce):
         ob.parent = rig
 
 
-def _qa_setup_cycles(samples: int = 40) -> None:
+def _qa_setup_cycles(samples: int = 96) -> None:
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
     sc.cycles.device = "CPU"
     sc.cycles.samples = samples
     sc.cycles.use_adaptive_sampling = True
-    sc.cycles.adaptive_threshold = 0.02
+    sc.cycles.adaptive_threshold = 0.008
     sc.cycles.max_bounces = 6
     sc.cycles.transparent_max_bounces = 8
     sc.render.film_transparent = False
@@ -1415,12 +1424,12 @@ def render_qa(scene: Dict[str, Any], out_dir: Path) -> Dict[str, Any]:
     height = float(pts[:, 2].max() - pts[:, 2].min())
 
     _qa_world()
-    _qa_setup_cycles(samples=36)
+    _qa_setup_cycles(samples=96)
     rig = _qa_rig()
     _qa_studio(rig, centre, float(centre[2]), height)
     cam = _qa_camera(rig, centre, distance=3.0, height=float(centre[2]), ortho=height * 1.22)
 
-    tile = (420, 520)
+    tile = (520, 640)
 
     def sheet(angles: List[float], ortho: float, elevate: float, size: Tuple[int, int],
               path: Path, label: str) -> np.ndarray:
@@ -1453,12 +1462,12 @@ def render_qa(scene: Dict[str, Any], out_dir: Path) -> Dict[str, Any]:
     cam.location = (0.0, -3.0, float(centre[2]))
     direction = np.asarray((0.0, 0.0, float(centre[2]))) - np.asarray(cam.location)
     cam.rotation_euler = Vector(direction).to_track_quat("-Z", "Y").to_euler()
-    hero = _qa_shoot(out_dir / "_hero.png", (900, 1180))
+    hero = _qa_shoot(out_dir / "_hero.png", (1150, 1450))
     cv2.imwrite(str(out_dir / "hero.jpg"), cv2.cvtColor(hero, cv2.COLOR_RGB2BGR))
     print("[qa] hero.jpg")
 
     face_z = float(_mesh_points(human)[:, 2].max()) - 0.10
-    cam.data.ortho_scale = 0.30
+    cam.data.ortho_scale = 0.29
     face_centre_z = face_z
     frames = []
     for a, elev in ((-35, 0.0), (-12, 0.02), (0, 0.0), (55, 0.0), (90, 0.0)):
@@ -1466,7 +1475,7 @@ def render_qa(scene: Dict[str, Any], out_dir: Path) -> Dict[str, Any]:
         cam.location = (0.0, -3.0, face_centre_z + elev)
         direction = np.asarray((0.0, 0.0, face_centre_z)) - np.asarray(cam.location)
         cam.rotation_euler = Vector(direction).to_track_quat("-Z", "Y").to_euler()
-        frames.append(_qa_shoot(out_dir / f"_face_{int(a)}.png", (520, 620)))
+        frames.append(_qa_shoot(out_dir / f"_face_{int(a)}.png", (640, 780)))
     cv2.imwrite(str(out_dir / "face_closeups.jpg"),
                 cv2.cvtColor(np.hstack(frames), cv2.COLOR_RGB2BGR))
     print("[qa] face_closeups.jpg: 5 views")
@@ -1556,8 +1565,9 @@ def assign_materials(scene: Dict[str, Any], fusion: Dict[str, Any]) -> Dict[str,
     skin = _pbr_material(
         "SkinPhotogrammetric",
         rgb=(0.80, 0.64, 0.57),
-        roughness=0.46,
-        subsurface=0.12,
+        roughness=0.62,
+        subsurface=0.05,
+        specular=0.22,
         image=skin_img if skin_img.exists() else None,
     )
     human.data.materials.clear()
@@ -1574,8 +1584,9 @@ def assign_materials(scene: Dict[str, Any], fusion: Dict[str, Any]) -> Dict[str,
         mat = _pbr_material(
             "HairDarkBrown",
             rgb=(0.125, 0.080, 0.060),
-            roughness=0.44,
-            sheen=0.05,
+            roughness=0.58,
+            sheen=0.0,
+            specular=0.18,
             image=tex,
             alpha_image=tex,
             alpha_cut=0.5,
@@ -1604,7 +1615,7 @@ def assign_materials(scene: Dict[str, Any], fusion: Dict[str, Any]) -> Dict[str,
     eyes = assets.get("eyes")
     if eyes is not None:
         iris = MH_ROOT / "eyes" / "materials" / "brown_eye.png"
-        mat = _pbr_material("EyeBrown", rgb=(0.30, 0.19, 0.13), roughness=0.06,
+        mat = _pbr_material("EyeBrown", rgb=(0.30, 0.19, 0.13), roughness=0.16, specular=0.35,
                             image=iris if iris.exists() else None)
         eyes.data.materials.clear()
         eyes.data.materials.append(mat)
@@ -1746,14 +1757,38 @@ def export_scene(scene: Dict[str, Any], prefix: str = "current_sculpt") -> Dict[
 
 def build_zip_bundle(exported: Dict[str, Any], prefix: str = "current_sculpt") -> Path:
     zip_path = MODELS_DIR / "portrait_sculpture_obj_bundle.zip"
+    counts = {"verts": 0, "faces": 0}
+    obj_path = Path(exported["obj"])
+    if obj_path.exists():
+        with obj_path.open("r", errors="ignore") as fh:
+            for line in fh:
+                if line.startswith("v "):
+                    counts["verts"] += 1
+                elif line.startswith("f "):
+                    counts["faces"] += 1
+    mats = []
+    mtl_path = Path(exported["mtl"])
+    if mtl_path.exists():
+        mats = [ln.split(None, 1)[1].strip()
+                for ln in mtl_path.read_text(errors="ignore").splitlines()
+                if ln.startswith("newmtl ")]
+
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
-        for key in ("obj", "mtl"):
-            p = Path(exported[key])
-            if p.exists():
+        for key in ("obj", "mtl", "glb"):
+            p = Path(exported.get(key, ""))
+            if p and p.exists():
                 zf.write(p, arcname=p.name)
         for p in sorted(MODELS_DIR.glob("*")):
             if p.is_file() and p.suffix.lower() in {".png", ".jpg"} and p.name.startswith(prefix):
                 zf.write(p, arcname=p.name)
+        # everything the .mtl actually points at has to travel with it
+        if mtl_path.exists():
+            for ln in mtl_path.read_text(errors="ignore").splitlines():
+                if ln.startswith(("map_Kd", "map_d", "map_Ks", "map_Bump")):
+                    ref = ln.split(None, 1)[1].strip()
+                    src = (MODELS_DIR / ref)
+                    if src.exists():
+                        zf.write(src, arcname=ref)
         tex_dir = MODELS_DIR / "textures"
         if tex_dir.exists():
             for p in sorted(tex_dir.glob("*")):
@@ -1761,13 +1796,21 @@ def build_zip_bundle(exported: Dict[str, Any], prefix: str = "current_sculpt") -
                     zf.write(p, arcname=f"textures/{p.name}")
         readme = MODELS_DIR / "BUNDLE_README.txt"
         readme.write_text(
-            "Multi-view fused portrait sculpture\n"
-            "---------------------------------\n"
-            f"{prefix}.obj  : unified bust (vertex colours + UVs, triangulated)\n"
-            f"{prefix}.mtl  : PBR material library referencing textures/\n"
-            "textures/    : skin albedo, hair, iris and fabric maps\n"
-            "Open the .obj in Blender, MeshLab or Windows 3D Viewer with the .mtl\n"
-            "kept next to it so the material resolves.\n"
+            "Painted portrait sculpture — bust on a turned socle\n"
+            "--------------------------------------------------\n"
+            f"{prefix}.obj     : unified bust, {counts['verts']} verts / "
+            f"{counts['faces']} tris (vertex colours + UVs)\n"
+            f"{prefix}.mtl     : PBR material library referencing textures/\n"
+            f"{prefix}.glb     : same scene as glTF 2.0 binary (textures embedded)\n"
+            "textures/       : 4096\u00b2 skin albedo atlas, hair albedo, iris map\n"
+            f"materials       : {', '.join(mats) if mats else 'n/a'}\n"
+            "\n"
+            "The .obj needs the .mtl and the textures/ folder kept beside it.\n"
+            "The skin atlas is a 4096\u00b2 UV bake of the repaired vertex colours;\n"
+            "the head is painted (lips, cheeks, brows, lid line, scalp) because the\n"
+            "multi-view photo projection that seeded it baked a shadow mass over\n"
+            "the whole face.  Re-run scripts/multiview_fusion_brain.py with the\n"
+            "subject photographs in references/ to project the real skin back on.\n"
         )
         zf.write(readme, arcname=readme.name)
     print(f"[export] bundle -> {zip_path.name} ({zip_path.stat().st_size / 1e6:.1f} MB)")
@@ -1818,7 +1861,7 @@ def main() -> None:
         n = len(shirt.data.vertices)
         set_vertex_colors(shirt, np.tile([0.055, 0.056, 0.062], (n, 1)))
 
-    tex_info = bake_uv_texture(human, colors, MODELS_DIR / "textures" / "skin_albedo.png")
+    tex_info = bake_uv_texture(human, colors, MODELS_DIR / "textures" / "skin_albedo.png", size=4096)
     assign_materials(scene, fusion)
 
     # render before exporting: OBJ export in COPY mode rewrites the referenced

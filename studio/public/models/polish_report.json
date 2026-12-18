@@ -1,0 +1,13 @@
+{
+  "stage": "polish_sculpture",
+  "source": ".cache/polish_source/current_sculpt.obj",
+  "skin_subsurf": 2,
+  "prop_subsurf": 1,
+  "skin_relax": 3,
+  "atlas": 4096,
+  "eye_scale": 0.94,
+  "cards": "dropped",
+  "hair_trimmed_faces": 6589,
+  "head_repainted": true,
+  "note": "reference photographs and the FLAME fusion cache were unavailable, so the head is painted from the measured body tone instead of the photo projection"
+}

@@ -7,3 +7,5 @@ scripts/headless_gl_stubs/*.so*
 scripts/headless_gl_stubs/stubs.c
 __pycache__/
 *.pyc
+studio/public/models/qa/_*.png
+studio/public/models/qa/quick*.jpg

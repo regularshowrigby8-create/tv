@@ -1,7 +1,7 @@
 {
   "prefix": "current_sculpt",
-  "vertices": 5338,
-  "faces": 5237,
+  "vertices": 170355,
+  "faces": 333213,
   "assets": {
     "eyes": "Human.high-poly",
     "eyebrows": "Human.eyebrow002",
@@ -50,9 +50,10 @@
     }
   },
   "texture": {
-    "path": "/home/user/tv/studio/public/models/textures/skin_albedo.png",
-    "size": 2048,
-    "coverage": 0.3235664367675781
+    "path": "textures/skin_albedo.png",
+    "size": 4096,
+    "coverage": 0.3235664367675781,
+    "exists": true
   },
   "obj": "current_sculpt.obj",
   "mtl": "current_sculpt.mtl",
@@ -63,5 +64,31 @@
     "turntable_skin": "qa/turntable_skin.jpg",
     "face_closeups": "qa/face_closeups.jpg",
     "hero": "qa/hero.jpg"
+  },
+  "mtl_maps": [
+    "brown_eye.png",
+    "hair_albedo.png",
+    "skin_albedo.png"
+  ],
+  "files": {
+    "current_sculpt.obj": 35228513,
+    "current_sculpt.mtl": 962,
+    "current_sculpt.glb": 17989748,
+    "portrait_sculpture_obj_bundle.zip": 32528814,
+    "skin_albedo.png": 5913335,
+    "hair_albedo.png": 537384
+  },
+  "process": {
+    "stage": "polish_sculpture",
+    "source": ".cache/polish_source/current_sculpt.obj",
+    "skin_subsurf": 2,
+    "prop_subsurf": 1,
+    "skin_relax": 3,
+    "atlas": 4096,
+    "eye_scale": 0.94,
+    "cards": "dropped",
+    "hair_trimmed_faces": 6589,
+    "head_repainted": true,
+    "note": "reference photographs and the FLAME fusion cache were unavailable, so the head is painted from the measured body tone instead of the photo projection"
   }
 }
