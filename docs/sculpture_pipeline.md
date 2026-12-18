@@ -11,6 +11,7 @@ scan, and a report for every stage.
 | 3. fit to the subject | `scripts/fit_scan.py` | seam repair, landmark reprojection, eye apertures and lenses, vermilion sculpting, bounded anatomical fit → `studio/public/models/fitted_head.obj`, `analysis/fit_report.md` |
 | 4. inspect | `scripts/quality_inspection.py` | renders the mesh, measures it with the same landmark model, scores every feature against the photographs, checks geometry (non-manifold, density, symmetry) → `analysis/<run>/quality_report.md` |
 | 5. hair | `scripts/sculpt_hair.py` | a mass over the skull that stops at the hairline and falls beside the face, cut with swept locks, fused into one solid → `studio/public/models/hair.obj` |
+| 5b. bust form | `scripts/build_shoulders.py` | shoulders and chest, joined to the neck with no seam, cut and tapered into a foot that stands on the socle → `studio/public/models/shoulders.obj` |
 | 6. assemble | `scripts/assemble_bust.py` | head cropped at the neck, joined to the hair, seated on a turned socle with a square plinth, marble and iris materials, GLB + OBJ export → `studio/public/models/current_sculpt.*`, `manifest.json` |
 | 7. preview | `scripts/render_preview.py` | three Cycles studio views at 85 mm — front, three-quarter, profile → `analysis/preview/*.png` |
 
@@ -18,6 +19,25 @@ Stages 5–7 are the *making*. Stages 1–4 are the *measuring*, and they are
 closed: the fitted head sits at 97% on the geometric basis (see
 `analysis/fit_report.md`). What remains open is sculptural, not numerical, and
 `analysis/making_state.md` keeps an honest account of it.
+
+## How the bust is built
+
+The scan stops at the base of the neck, so the torso is built, not captured. It
+is not a loft of horizontal sections — that shape is a jar, and six attempts at
+it produced a lens, an urn, a drum and a mushroom in turn. What works is the
+construction a bust actually has:
+
+1. **the measured neck ring**, sampled from the head at 70–78 mm and inset by
+   1.5 mm, so the torso's top edge sits *inside* the neck and no seam exists;
+2. **a shoulder edge** at azimuth θ that hugs the neck at the sternum and the
+   nape (+6 mm) and reaches the acromion at the sides (+100 mm), dropping from
+   71 mm at the sternal notch to 25 mm at the shoulder point;
+3. **a shoulder surface** swept from the neck ring out to that edge;
+4. **a side wall** that opens to the chest plan (300 × 136 mm, superellipse),
+   carries the arms to their cut, and tucks into a 30 mm foot.
+
+The cut matters as much as the shoulder: with a tapering foot the mass sits on
+the socle; without one it overhangs it like a slab on a stick.
 
 ## How the hair is built
 

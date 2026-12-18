@@ -29,6 +29,7 @@ import bmesh  # noqa: E402
 MODELS = ROOT_DIR / "studio" / "public" / "models"
 ANALYSIS = ROOT_DIR / "analysis"
 UP, DEPTH = 2, 1
+HEAD_FLOOR_MM = 54.0    # the scan's own cut: below this there is nothing
 
 
 # ---------------------------------------------------------------------------
@@ -216,6 +217,10 @@ def main() -> None:
     ap.add_argument("--neck-mm", type=float, default=86.0,
                     help="crop the head at this height and seat the socle under it")
     ap.add_argument("--no-socle", action="store_true")
+    ap.add_argument("--shoulders", default=str(MODELS / "shoulders.obj"),
+                    help="torso from build_shoulders.py, if it exists; empty string for the herm")
+    ap.add_argument("--socle-top-mm", type=float, default=None,
+                    help="height of the socle's top; defaults to the torso base or 96 for a herm")
     ap.add_argument("--hair", default=str(MODELS / "hair.obj"),
                     help="carved hair shell from sculpt_hair.py, if it exists")
     ap.add_argument("--manifest", default=str(MODELS / "manifest.json"))
@@ -236,6 +241,22 @@ def main() -> None:
     print(f"[bust] imported {len(objs)} objects: head {len(head.data.vertices)} verts, "
           f"{len(eyes)} eye(s)")
 
+    torso = None
+    if args.shoulders and Path(args.shoulders).exists():
+        before = {o.name for o in bpy.context.scene.objects}
+        bpy.ops.wm.obj_import(filepath=args.shoulders, forward_axis="NEGATIVE_Z", up_axis="Y")
+        imported = [o for o in bpy.context.scene.objects if o.name not in before]
+        torso = imported[0] if imported else None
+        bpy.context.view_layer.objects.active = torso
+        bpy.ops.object.select_all(action="DESELECT")
+        torso.select_set(True)
+        bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+        tv = [v.co for v in torso.data.vertices]
+        torso_base = min(v.z for v in tv) * 1000.0
+        print(f"[bust] torso: {len(torso.data.vertices)} verts, base at {torso_base:.0f} mm")
+        # the torso hides the scan's own cut, so nothing is cropped away
+        args.neck_mm = min(args.neck_mm, HEAD_FLOOR_MM)
+
     # crop the torn shoulder shell: the socle takes over below the neck
     me = head.data
     bm = bmesh.new()
@@ -252,6 +273,9 @@ def main() -> None:
 
     marble = marble_material()
     iris = eye_material()
+    if torso is not None:
+        torso.data.materials.clear()
+        torso.data.materials.append(marble)
     head.data.materials.clear()
     head.data.materials.append(marble)
     for eye in eyes:
@@ -276,13 +300,18 @@ def main() -> None:
     if not args.no_socle:
         socle = lathe("socle", SOCLE_PROFILE)
         socle.data.materials.append(marble)
-        # the neck enters the socle: overlap the two so no seam shows
-        socle.location = (0.0, 0.0, 0.0)
-        print(f"[bust] socle: {len(socle.data.vertices)} verts, "
-              f"top at {SOCLE_PROFILE[-1][1]:.0f} mm")
+        # the socle's top meets whatever it has to carry: the neck (herm) or
+        # the tapered base of the torso
+        top = args.socle_top_mm
+        if top is None:
+            top = torso_base if torso else SOCLE_PROFILE[-1][1]
+        dz = (top - SOCLE_PROFILE[-1][1]) / 1000.0
+        socle.location = (0.0, 0.0, dz)
+        print(f"[bust] socle: {len(socle.data.vertices)} verts, top at {top:.0f} mm")
 
     bpy.ops.object.select_all(action="DESELECT")
-    for o in [head, *eyes] + ([socle] if socle else []) + ([hair] if hair else []):
+    for o in [head, *eyes] + ([socle] if socle else []) + ([hair] if hair else []) \
+            + ([torso] if torso else []):
         o.select_set(True)
     bpy.context.view_layer.objects.active = head
 
@@ -299,7 +328,8 @@ def main() -> None:
                           export_materials=True, export_triangulated_mesh=True)
     print(f"[bust] wrote {out_obj}")
 
-    parts = [head, *eyes] + ([socle] if socle else []) + ([hair] if hair else [])
+    parts = [head, *eyes] + ([socle] if socle else []) + ([hair] if hair else []) \
+        + ([torso] if torso else [])
     verts = sum(len(o.data.vertices) for o in parts)
     faces = sum(len(o.data.polygons) for o in parts)
     man = json.loads(Path(args.manifest).read_text())
@@ -307,8 +337,10 @@ def main() -> None:
         "prefix": "current_sculpt",
         "vertices": verts,
         "faces": faces,
-        "stage": "assembled bust: fitted head (97% geometric accuracy) on a turned socle",
+        "stage": ("assembled bust: fitted head (97% geometric accuracy), hair, "
+                  + ("shoulders on a turned socle" if torso else "neck on a turned socle")),
         "assets": {"eyes": "spherical caps, procedural iris", "socle": "turned marble plinth",
+                   "hair": "carved mass with swept locks",
                    "skin": "procedural Carrara marble"},
         "credits": "base scan: Lee Perry-Smith / Infinite-Level, CC-BY 3.0, triplegangers.com",
     })

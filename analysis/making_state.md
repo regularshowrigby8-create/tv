@@ -9,9 +9,10 @@ completion claim.*
 |---|---|---|
 | head | `fitted_head.obj` | fitted to her measurements — **97%** on the geometric basis, 14 pass / 1 warn / 0 fail (`fit_report.md`) |
 | hair | `hair.obj` | blocked in: a mass over the skull with locks swept from the crown, fused at 1.6 mm, stopping at a hairline and falling beside the face |
+| shoulders | `shoulders.obj` | built, not scanned: neck ring inset 1.5 mm, shoulder edge from the sternum (+6 mm) to the acromion (+100 mm), chest 300 × 136 mm, arms cut, tapering into a foot |
 | socle | `assemble_bust.py` | turned profile, 44 mm foot rising to 33 mm at the top, 88 mm square plinth |
 | materials | `assemble_bust.py` | procedural marble (veins glossier than the ground), iris with sclera, pupil and limbal blend |
-| export | `current_sculpt.glb` / `.obj` | 264,453 verts / 525,431 faces, bbox −79.8…67.7 × −75.5…81.8 × −22…240.4 mm |
+| export | `current_sculpt.glb` / `.obj` | 296,690 verts / 589,604 faces, bbox −158.9…155.7 × −76…112.9 × −230.4…240.4 mm |
 
 Renders: `analysis/preview/{front,three_quarter,profile}.png`, Cycles, 48
 samples, 85 mm lens, key/fill/rim with `--light-scale 0.26`.
@@ -32,13 +33,19 @@ samples, 85 mm lens, key/fill/rim with `--light-scale 0.26`.
    this scale, and the roughness range is too narrow to catch a highlight.
 5. **The neck-to-socle join is abrupt** — the crop at 86 mm cuts through the
    neck rather than resolving into a classical term.
-6. **The shoulders are absent.** The piece is a herm: head and neck on a socle.
-   The alternative — shoulders and chest, cut in the classical manner — was
-   offered and not yet chosen.
+6. **The shoulders are blocked in, not modelled.** They are built from a
+   shoulder edge and a swept surface, so they hold a silhouette but carry no
+   anatomy: no clavicle, no sternum, no deltoid, and the arm cuts are square.
+   The shoulder surface also creases near the neck where the edge table
+   changes slope.
+7. **The hair over the shoulders reads as ropes.** The strands that drape past
+   the shoulder line are fused tubes; they need to be drawn as locks with
+   direction and overlap, not as parallel ropes laid side by side.
 
 ## Honest summary
 
 The measurements are done and documented. The making is at the *blocked-in*
-stage: a real bust form now exists with hair, a socle and materials, and it
-holds together at three-quarter. It is not yet a finished portrait sculpture,
-and items 1, 2 and 3 above are the difference.
+stage: the bust now has shoulders, hair that falls over them, a socle and
+materials, and it holds together at three-quarter. It is not yet a finished
+portrait sculpture. Items 1–3 (the hair, the face, the lip ridge) are the
+likeness; item 6 is the form; item 4 is the finish.

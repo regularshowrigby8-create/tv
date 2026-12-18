@@ -1,10 +1,11 @@
 {
   "prefix": "current_sculpt",
-  "vertices": 264453,
-  "faces": 525431,
+  "vertices": 296690,
+  "faces": 589604,
   "assets": {
     "eyes": "spherical caps, procedural iris",
     "socle": "turned marble plinth",
+    "hair": "carved mass with swept locks",
     "skin": "procedural Carrara marble"
   },
   "retarget": {
@@ -89,6 +90,6 @@
     "head_repainted": true,
     "note": "reference photographs and the FLAME fusion cache were unavailable, so the head is painted from the measured body tone instead of the photo projection"
   },
-  "stage": "assembled bust: fitted head (97% geometric accuracy) on a turned socle",
+  "stage": "assembled bust: fitted head (97% geometric accuracy), hair, shoulders on a turned socle",
   "credits": "base scan: Lee Perry-Smith / Infinite-Level, CC-BY 3.0, triplegangers.com"
 }

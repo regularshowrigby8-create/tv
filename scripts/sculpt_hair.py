@@ -39,7 +39,7 @@ UP, DEPTH = 2, 1
 N_THETA = 220          # around the head
 N_Z = 150              # crown to the ends
 Z_CROWN_MM = 231.0
-Z_END_MM = 92.0
+Z_END_MM = 8.0
 
 
 # ---------------------------------------------------------------------------
@@ -49,11 +49,12 @@ class Skull:
     """Radius of the head as a function of (azimuth, height)."""
 
     def __init__(self, verts: np.ndarray, x0: float, y0: float,
-                 n_theta: int = N_THETA, n_z: int = N_Z):
+                 n_theta: int = N_THETA, n_z: int = N_Z,
+                 z_crown: float = Z_CROWN_MM, z_end: float = Z_END_MM):
         self.x0, self.y0 = x0, y0
         self.n_theta, self.n_z = n_theta, n_z
-        self.z_crown = Z_CROWN_MM
-        self.z_end = Z_END_MM
+        self.z_crown = z_crown
+        self.z_end = z_end
         P = verts * 1000.0
         dx = P[:, 0] - x0
         dy = P[:, DEPTH] - y0
@@ -117,6 +118,11 @@ _HAIRLINE = ((0.0, 211.0), (20.0, 207.0), (36.0, 197.0), (50.0, 185.0),
              (180.0, 92.0))
 
 
+def smooth_step(x: np.ndarray) -> np.ndarray:
+    x = np.clip(x, 0.0, 1.0)
+    return x * x * (3.0 - 2.0 * x)
+
+
 def hairline_z(theta: np.ndarray) -> np.ndarray:
     """Where the hair stops, by azimuth (theta 0 = front)."""
     a = np.degrees(np.abs(((theta + math.pi) % (2 * math.pi)) - math.pi))
@@ -155,7 +161,9 @@ def lock_specs(n_locks: int = 36) -> List[Dict[str, float]]:
             # roots cluster at the crown and fan as they fall
             z0=224.0 + 6.0 * math.cos(theta0 * 1.7),
             theta1=theta0 + side * (0.13 + 0.06 * math.sin(k * 2.1)),
-            z1=88.0 + 10.0 * (0.5 + 0.5 * math.sin(k * 1.3)),
+            # the locks describe the crown and the sides; the fall below the
+            # shoulder line is left as a smooth mass, so the strands stop here
+            z1=58.0 + 16.0 * (0.5 + 0.5 * math.sin(k * 1.3)),
             halfw=13.5 + 2.0 * math.sin(k * 0.9),
             depth=7.0 + 1.2 * math.cos(k * 1.7),
             wave=0.9 + 0.35 * math.sin(k * 2.3),
@@ -166,22 +174,46 @@ def lock_specs(n_locks: int = 36) -> List[Dict[str, float]]:
     return specs
 
 
-def cape_r(skull: Skull, theta: np.ndarray, z: np.ndarray) -> np.ndarray:
+def cape_base(skull: Skull, theta: np.ndarray, z: np.ndarray,
+              torso: Any = None) -> np.ndarray:
+    """The surface the hair lies on: skull, neck, then shoulders."""
+    base = skull.r(theta, np.maximum(z, 110.0))
+    if torso is not None:
+        # below the jaw the hair drapes over whatever is under it: the neck,
+        # then the shoulders.  Without this the fall ends in mid-air.
+        base = np.where(z < 105.0, np.maximum(base, torso.r(theta, z)), base)
+    return base
+
+
+def cape_r(skull: Skull, theta: np.ndarray, z: np.ndarray,
+           torso: Any = None) -> np.ndarray:
     """Outer surface of the mass the locks are carved on."""
-    HL = hairline_z(theta)
-    return skull.r(theta, np.maximum(z, 110.0)) + volume_mm(theta, z, HL) / 1000.0
+    return cape_base(skull, theta, z, torso) + volume_mm(theta, z, hairline_z(theta)) / 1000.0
 
 
-def build_cap(skull: Skull, mass_only: bool) -> Any:
+def build_cap(skull: Skull, mass_only: bool, torso: Any = None) -> Any:
     thetas = np.linspace(-math.pi, math.pi, N_THETA, endpoint=False)
     T = np.repeat(thetas[None, :], N_Z, axis=0)
-    # every column of the surface runs from the crown down to the hairline at
-    # that azimuth, so the boundary is the hairline itself and not a staircase
-    z_end = hairline_z(thetas)
+    # every column runs from the crown down to where the hair ends at that
+    # azimuth: the hairline over the face, the ends beside and behind it.  The
+    # two are blended so the change of direction is a sweep, not a shelf.
+    a_deg = np.degrees(np.abs(((thetas + math.pi) % (2 * math.pi)) - math.pi))
+    blend = smooth_step((a_deg - 86.0) / 26.0)
+    z_end = hairline_z(thetas) * (1 - blend) + Z_END_MM * blend
     frac = np.linspace(0.0, 1.0, N_Z)[:, None]
     Z = (Z_CROWN_MM - 1.0) * (1.0 - frac) + z_end[None, :] * frac
-    R = cape_r(skull, T, Z)
-    R = cape_r(skull, T, Z)
+    R = cape_r(skull, T, Z, torso)
+    if torso is not None:
+        # the strands taper onto whatever they land on instead of ending as a
+        # sheet floating above the shoulders
+        taper = smooth_step((Z - z_end[None, :]) / 30.0)
+        R = cape_base(skull, T, Z, torso) + (R - cape_base(skull, T, Z, torso)) * taper
+    R = cape_r(skull, T, Z, torso)
+    if torso is not None:
+        # the strands taper onto whatever they land on instead of ending as a
+        # sheet floating above the shoulders
+        taper = smooth_step((Z - z_end[None, :]) / 30.0)
+        R = cape_base(skull, T, Z, torso) + (R - cape_base(skull, T, Z, torso)) * taper
     verts: List[Tuple[float, float, float]] = []
     for i in range(N_Z):
         for j in range(N_THETA):
@@ -219,7 +251,8 @@ def build_cap(skull: Skull, mass_only: bool) -> Any:
     return ob
 
 
-def build_locks(skull: Skull, specs: List[Dict[str, float]], n_t: int = 44) -> Any:
+def build_locks(skull: Skull, specs: List[Dict[str, float]], torso: Any = None,
+                n_t: int = 44) -> Any:
     """Sweep a rounded ridge along each strand, tapering to a point."""
     verts: List[Tuple[float, float, float]] = []
     faces: List[Tuple[int, ...]] = []
@@ -229,7 +262,7 @@ def build_locks(skull: Skull, specs: List[Dict[str, float]], n_t: int = 44) -> A
         th = (sp["theta0"] + (sp["theta1"] - sp["theta0"]) * t ** 1.15
               + 0.055 * sp["wave"] * np.sin(6.0 * t + sp["phase"]) * t)
         z = sp["z0"] + (sp["z1"] - sp["z0"]) * t
-        base = cape_r(skull, th, z)
+        base = cape_r(skull, th, z, torso)
         # taper: tucked in at the root, fullest a third of the way down, then
         # thinning to a point
         grow = np.clip(t / 0.3, 0.0, 1.0)
@@ -296,7 +329,9 @@ def main() -> None:
     ap.add_argument("--locks", type=int, default=26)
     ap.add_argument("--lock-depth", type=float, default=6.0)
     ap.add_argument("--mass-only", action="store_true")
-    ap.add_argument("--voxel", type=float, default=1.6, help="fusion voxel size, mm")
+    ap.add_argument("--voxel", type=float, default=2.0, help="fusion voxel size, mm")
+    ap.add_argument("--torso", default=str(MODELS / "shoulders.obj"),
+                    help="torso the hair drapes over, if it exists")
     args = ap.parse_args()
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -319,9 +354,20 @@ def main() -> None:
     print(f"[hair] axis at ({x0:.1f}, {y0:.1f}) mm, {len(scalp)} scalp samples")
 
     skull = Skull(verts, x0, y0)
-    parts = [build_cap(skull, args.mass_only)]
+    torso = None
+    if args.torso and Path(args.torso).exists():
+        before = {o.name for o in bpy.context.scene.objects}
+        bpy.ops.wm.obj_import(filepath=args.torso, forward_axis="NEGATIVE_Z", up_axis="Y")
+        imported = [o for o in bpy.context.scene.objects if o.name not in before]
+        if imported:
+            tr = imported[0]
+            tv = np.array([tr.matrix_world @ v.co for v in tr.data.vertices])
+            torso = Skull(tv, x0, y0, z_crown=80.0, z_end=-110.0)
+            print(f"[hair] torso sampled: {len(tv)} verts")
+
+    parts = [build_cap(skull, args.mass_only, torso)]
     if not args.mass_only:
-        parts.append(build_locks(skull, lock_specs(args.locks)))
+        parts.append(build_locks(skull, lock_specs(args.locks), torso))
     hair = join_objects(parts, "hair")
 
     # fuse the cap and the strands into one solid mass: separate sheets and
