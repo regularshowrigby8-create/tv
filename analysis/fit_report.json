@@ -1,0 +1,215 @@
+{
+  "stage": "fit_scan",
+  "mesh": {
+    "verts": 192192,
+    "polys": 382234
+  },
+  "stitch": {
+    "loops": 20,
+    "merged": 1187,
+    "boundary_left": 894,
+    "verts": 197723,
+    "long_edges": 12
+  },
+  "eyes": {
+    "eyes": [
+      {
+        "side": "l",
+        "cut_faces": 5862,
+        "aperture_mm": [
+          13.2,
+          4.3
+        ],
+        "y_surf_mm": -54.9,
+        "centre_mm": [
+          -24.4,
+          162.3
+        ]
+      },
+      {
+        "side": "r",
+        "cut_faces": 6987,
+        "aperture_mm": [
+          13.9,
+          4.5
+        ],
+        "y_surf_mm": -55.6,
+        "centre_mm": [
+          11.8,
+          163.1
+        ]
+      }
+    ],
+    "eyeballs": [
+      {
+        "side": "l",
+        "apex_mm": [
+          -24.4,
+          -54.6,
+          162.3
+        ],
+        "footprint_mm": [
+          6.8,
+          2.2
+        ]
+      },
+      {
+        "side": "r",
+        "apex_mm": [
+          11.8,
+          -55.2,
+          163.1
+        ],
+        "footprint_mm": [
+          7.2,
+          2.4
+        ]
+      }
+    ]
+  },
+  "crop_verts": 0,
+  "landmarks": {
+    "worst_pair_dx_mm": 13.83,
+    "midline": {
+      "cupid": [
+        -5.2,
+        -68.3,
+        132.7
+      ],
+      "subnasale": [
+        -6.3,
+        -67.0,
+        141.1
+      ],
+      "nose_tip": [
+        -6.4,
+        -73.8,
+        145.0
+      ],
+      "lower_vermilion": [
+        -4.4,
+        -66.8,
+        125.1
+      ],
+      "chin": [
+        -5.4,
+        -61.7,
+        102.9
+      ],
+      "face_top": [
+        -7.2,
+        -60.9,
+        192.5
+      ]
+    }
+  },
+  "params": {
+    "eye_shift": -1.01,
+    "eye_wide": 0.044,
+    "canthus_in": -0.31,
+    "nose_wide": -0.287,
+    "nose_dn": 2.335,
+    "mouth_wide": -0.176,
+    "lip_up": -1.302,
+    "lip_dn": 6.0,
+    "chin_up": 4.519,
+    "jaw_in": 4.174,
+    "cheek": -5.156,
+    "brow": -0.302,
+    "brow_wide": 0.015,
+    "face_top": -2.253,
+    "lip_part": -2.6
+  },
+  "targets_3d": {
+    "brow_eye_gap": 0.1386,
+    "brow_gap": 0.227,
+    "chin_height": 0.1461,
+    "eye_aspect": 0.3344,
+    "eye_width": 0.2113,
+    "face_index": 1.1721,
+    "inner_canthal": 0.2922,
+    "interocular": 0.4917,
+    "jaw_width": 0.7882,
+    "lip_fullness": 0.4281,
+    "lower_face": 0.3601,
+    "lower_lip": 0.246,
+    "midface": 0.4464,
+    "mouth_width": 0.3704,
+    "nose_length": 0.3324,
+    "nose_width": 0.3167,
+    "roll_deg": -2.2672,
+    "upper_lip": 0.156,
+    "yaw": 0.3927
+  },
+  "measured_3d": {
+    "face_index": 1.1901,
+    "interocular": 0.4917,
+    "inner_canthal": 0.268,
+    "eye_width": 0.2113,
+    "eye_aspect": 0.2919,
+    "nose_width": 0.3166,
+    "nose_length": 0.3429,
+    "mouth_width": 0.3639,
+    "upper_lip": 0.1712,
+    "lower_lip": 0.2292,
+    "lip_fullness": 0.392,
+    "chin_height": 0.1463,
+    "jaw_width": 0.7891,
+    "brow_eye_gap": 0.1387,
+    "brow_gap": 0.1969,
+    "lower_face": 0.3704,
+    "midface": 0.4319,
+    "yaw": 0.0,
+    "roll_deg": 0.0,
+    "_face_w_px": 0.0696
+  },
+  "fit": {
+    "cost_before": 86.11341,
+    "cost_after": 2.36864,
+    "evals": 44876,
+    "before": {
+      "face_index": 1.1211,
+      "interocular": 0.4623,
+      "inner_canthal": 0.2731,
+      "eye_width": 0.1802,
+      "eye_aspect": 0.3069,
+      "nose_width": 0.285,
+      "nose_length": 0.2901,
+      "mouth_width": 0.3218,
+      "upper_lip": 0.1454,
+      "lower_lip": 0.1689,
+      "lip_fullness": 0.2954,
+      "chin_height": 0.2484,
+      "jaw_width": 0.7925,
+      "brow_eye_gap": 0.1307,
+      "brow_gap": 0.176,
+      "lower_face": 0.427,
+      "midface": 0.3792,
+      "yaw": 0.0,
+      "roll_deg": 0.0,
+      "_face_w_px": 0.0799
+    },
+    "after": {
+      "face_index": 1.1901,
+      "interocular": 0.4917,
+      "inner_canthal": 0.268,
+      "eye_width": 0.2113,
+      "eye_aspect": 0.2919,
+      "nose_width": 0.3166,
+      "nose_length": 0.3429,
+      "mouth_width": 0.3639,
+      "upper_lip": 0.1712,
+      "lower_lip": 0.2292,
+      "lip_fullness": 0.392,
+      "chin_height": 0.1463,
+      "jaw_width": 0.7891,
+      "brow_eye_gap": 0.1387,
+      "brow_gap": 0.1969,
+      "lower_face": 0.3704,
+      "midface": 0.4319,
+      "yaw": 0.0,
+      "roll_deg": 0.0,
+      "_face_w_px": 0.0696
+    }
+  }
+}

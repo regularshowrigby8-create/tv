@@ -191,6 +191,52 @@ def _import(path: Path) -> List[Any]:
     return objs
 
 
+def _eye_mat() -> Any:
+    """Sclera, iris and pupil from object coordinates.
+
+    The eyeballs are inspected with their own material, not the clay: a clay
+    sphere sitting in a clay socket has no iris to see, and the landmark model
+    has nothing to lock onto.  A real bust carves or enamels the iris for the
+    same reason.
+    """
+    mat = bpy.data.materials.new("Inspection eye")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nodes, links = nt.nodes, nt.links
+    nodes.clear()
+    out = nodes.new("ShaderNodeOutputMaterial")
+    bsdf = nodes.new("ShaderNodeBsdfPrincipled")
+    bsdf.inputs["Roughness"].default_value = 0.15
+    tex = nodes.new("ShaderNodeTexCoord")
+    dot = nodes.new("ShaderNodeVectorMath")
+    dot.operation = "DOT_PRODUCT"
+    links.new(tex.outputs["Object"], dot.inputs[0])
+    dot.inputs[1].default_value = (0.0, -1.0, 0.0)
+    iris = nodes.new("ShaderNodeValToRGB")
+    links.new(dot.outputs["Value"], iris.inputs[0])
+    iris.color_ramp.elements[0].position = 0.70
+    iris.color_ramp.elements[0].color = (0, 0, 0, 1)
+    iris.color_ramp.elements[1].position = 0.77
+    iris.color_ramp.elements[1].color = (1, 1, 1, 1)
+    mix = nodes.new("ShaderNodeMixRGB")
+    mix.inputs["Color1"].default_value = (0.86, 0.84, 0.82, 1.0)
+    mix.inputs["Color2"].default_value = (0.20, 0.11, 0.06, 1.0)
+    links.new(iris.outputs["Color"], mix.inputs["Fac"])
+    pupil = nodes.new("ShaderNodeValToRGB")
+    links.new(dot.outputs["Value"], pupil.inputs[0])
+    pupil.color_ramp.elements[0].position = 0.93
+    pupil.color_ramp.elements[0].color = (0, 0, 0, 1)
+    pupil.color_ramp.elements[1].position = 0.96
+    pupil.color_ramp.elements[1].color = (1, 1, 1, 1)
+    mix2 = nodes.new("ShaderNodeMixRGB")
+    links.new(pupil.outputs["Color"], mix2.inputs["Fac"])
+    links.new(mix.outputs["Color"], mix2.inputs["Color1"])
+    mix2.inputs["Color2"].default_value = (0.012, 0.010, 0.009, 1.0)
+    links.new(mix2.outputs["Color"], bsdf.inputs["Base Color"])
+    links.new(bsdf.outputs[0], out.inputs["Surface"])
+    return mat
+
+
 def _clay() -> Any:
     mat = bpy.data.materials.new("Inspection clay")
     mat.use_nodes = True
@@ -250,15 +296,18 @@ def render_views(mesh: Path, out_dir: Path, yaws: List[int],
     _clear()
     objs = _import(mesh)
     clay = _clay()
+    eye_mat = _eye_mat()
     for ob in objs:
         name = (ob.data.materials[0].name if ob.data.materials else ob.name).lower()
         if "hair" in name or "shirt" in name or "socle" in name:
             ob.hide_render = True
             continue
         ob.data.materials.clear()
-        ob.data.materials.append(clay)
+        ob.data.materials.append(eye_mat if "eye" in ob.name.lower() else clay)
 
-    head = objs[0]
+    # the head is the biggest island: hair, eyeballs and the socle are all
+    # exported alongside it and must not define the framing
+    head = max(objs, key=lambda o: len(o.data.vertices))
     pts = np.array([v.co[:] for v in head.data.vertices])
     top = pts[:, UP].max()
     head_pts = pts[pts[:, UP] > top - 0.30]

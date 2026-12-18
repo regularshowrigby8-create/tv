@@ -1,0 +1,226 @@
+{
+  "stage": "quality_inspection",
+  "sources": {
+    "mesh": "studio/public/models/fitted_head.obj",
+    "analysis": "analysis/subject_analysis.json",
+    "photo_votes": 399,
+    "photos_usable": 32
+  },
+  "score": 0.467,
+  "verdicts": {
+    "pass": [
+      "face_index",
+      "mouth_width",
+      "jaw_width",
+      "brow_eye_gap"
+    ],
+    "warn": [
+      "eye_width",
+      "nose_width",
+      "nose_length",
+      "lower_lip",
+      "lower_face",
+      "midface"
+    ],
+    "fail": [
+      "interocular",
+      "eye_aspect",
+      "lip_fullness",
+      "upper_lip",
+      "chin_height"
+    ]
+  },
+  "features": {
+    "face_index": {
+      "label": "face height / width",
+      "target": 1.1721,
+      "sculpt": 1.1386,
+      "deviation_pct": -2.9,
+      "direction": "too small",
+      "verdict": "pass"
+    },
+    "interocular": {
+      "label": "pupil spacing / face width",
+      "target": 0.4917,
+      "sculpt": 0.3877,
+      "deviation_pct": -21.2,
+      "direction": "too small",
+      "verdict": "fail"
+    },
+    "eye_width": {
+      "label": "eye width / face width",
+      "target": 0.2113,
+      "sculpt": 0.1887,
+      "deviation_pct": -10.7,
+      "direction": "too small",
+      "verdict": "warn"
+    },
+    "eye_aspect": {
+      "label": "eye height / width",
+      "target": 0.3344,
+      "sculpt": 0.146,
+      "deviation_pct": -56.3,
+      "direction": "too small",
+      "verdict": "fail"
+    },
+    "nose_width": {
+      "label": "nose width / face width",
+      "target": 0.3167,
+      "sculpt": 0.2842,
+      "deviation_pct": -10.3,
+      "direction": "too small",
+      "verdict": "warn"
+    },
+    "nose_length": {
+      "label": "nose length / face height",
+      "target": 0.3324,
+      "sculpt": 0.3046,
+      "deviation_pct": -8.4,
+      "direction": "too small",
+      "verdict": "warn"
+    },
+    "mouth_width": {
+      "label": "mouth width / face width",
+      "target": 0.3704,
+      "sculpt": 0.3652,
+      "deviation_pct": -1.4,
+      "direction": "too small",
+      "verdict": "pass"
+    },
+    "lip_fullness": {
+      "label": "lip fullness / mouth width",
+      "target": 0.4281,
+      "sculpt": 0.3249,
+      "deviation_pct": -24.1,
+      "direction": "too small",
+      "verdict": "fail"
+    },
+    "upper_lip": {
+      "label": "upper lip / mouth width",
+      "target": 0.156,
+      "sculpt": 0.1097,
+      "deviation_pct": -29.7,
+      "direction": "too small",
+      "verdict": "fail"
+    },
+    "lower_lip": {
+      "label": "lower lip / mouth width",
+      "target": 0.246,
+      "sculpt": 0.212,
+      "deviation_pct": -13.8,
+      "direction": "too small",
+      "verdict": "warn"
+    },
+    "chin_height": {
+      "label": "chin / face height",
+      "target": 0.1461,
+      "sculpt": 0.1888,
+      "deviation_pct": 29.2,
+      "direction": "too large",
+      "verdict": "fail"
+    },
+    "jaw_width": {
+      "label": "jaw width / face width",
+      "target": 0.7882,
+      "sculpt": 0.8045,
+      "deviation_pct": 2.1,
+      "direction": "too large",
+      "verdict": "pass"
+    },
+    "brow_eye_gap": {
+      "label": "brow to lid / face height",
+      "target": 0.1386,
+      "sculpt": 0.1523,
+      "deviation_pct": 9.9,
+      "direction": "too large",
+      "verdict": "pass"
+    },
+    "lower_face": {
+      "label": "nose base to chin / face height",
+      "target": 0.3601,
+      "sculpt": 0.3981,
+      "deviation_pct": 10.5,
+      "direction": "too large",
+      "verdict": "warn"
+    },
+    "midface": {
+      "label": "brow to nose base / face height",
+      "target": 0.4464,
+      "sculpt": 0.3987,
+      "deviation_pct": -10.7,
+      "direction": "too small",
+      "verdict": "warn"
+    }
+  },
+  "geometry": {
+    "verts": 194754,
+    "tris": 387721,
+    "boundary_edges": 1827,
+    "nonmanifold_edges": 0,
+    "boundary_fraction": 0.0031,
+    "degenerate_tris": 70,
+    "eye_line_mm": 162.3,
+    "head_band_mm": [
+      105.1,
+      232.3
+    ],
+    "symmetry_rms_mm": 6.68,
+    "symmetry_p95_mm": 11.81,
+    "head_height_mm": 127.3,
+    "skin_group": "fitted_head",
+    "head_area_cm2": 548.4,
+    "head_verts_per_cm2": 333.05,
+    "head_tris_per_cm2": 654.7,
+    "head_bbox_mm": [
+      104.7,
+      133.3,
+      127.3
+    ],
+    "eye_meshes": [
+      {
+        "name": "z_eye_l",
+        "verts": 1281,
+        "diameter_mm": 6.9
+      },
+      {
+        "name": "z_eye_r",
+        "verts": 1281,
+        "diameter_mm": 7.2
+      }
+    ]
+  },
+  "renders": [
+    {
+      "file": "_view_+000.png",
+      "quality": {
+        "face_px": 248.0,
+        "blur": 161.3095621289468,
+        "luma": 219.96200035063114,
+        "clip_hi": 0.42537400654511454,
+        "clip_lo": 0.0,
+        "interocular_px": 94.19105014058876
+      },
+      "metrics": {
+        "face_index": 1.1386,
+        "interocular": 0.3877,
+        "inner_canthal": 0.2466,
+        "eye_width": 0.1887,
+        "eye_aspect": 0.146,
+        "nose_width": 0.2842,
+        "nose_length": 0.3046,
+        "mouth_width": 0.3652,
+        "upper_lip": 0.1097,
+        "lower_lip": 0.212,
+        "lip_fullness": 0.3249,
+        "chin_height": 0.1888,
+        "jaw_width": 0.8045,
+        "brow_eye_gap": 0.1523,
+        "brow_gap": 0.1878,
+        "lower_face": 0.3981,
+        "midface": 0.3987,
+        "yaw": 0.0045,
+        "roll_deg": -1.9643
+      }
+    }
+  ]
+}

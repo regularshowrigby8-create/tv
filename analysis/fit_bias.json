@@ -1,0 +1,20 @@
+{
+  "bias": {
+    "face_index": 1.001,
+    "interocular": 1.0797,
+    "eye_width": 1.0869,
+    "eye_aspect": 1.384,
+    "nose_width": 1.0732,
+    "nose_length": 1.0972,
+    "mouth_width": 1.0203,
+    "lip_fullness": 1.1764,
+    "upper_lip": 1.3968,
+    "lower_lip": 1.2011,
+    "chin_height": 0.7322,
+    "jaw_width": 0.9717,
+    "brow_eye_gap": 0.9351,
+    "lower_face": 0.9209,
+    "midface": 1.0421
+  },
+  "note": "multiplicative 3-D / render correction measured on fitted_head"
+}
