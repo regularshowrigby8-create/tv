@@ -391,6 +391,7 @@ def _report(mesh_stats: Dict[str, Any], table: Dict[str, Any],
               f"(a hand-sculpted production head runs 3,000–20,000/cm² after "
               f"displacement; below ~1,500 a head reads as a mannequin).", ""]
 
+    out_md.parent.mkdir(parents=True, exist_ok=True)
     out_md.write_text("\n".join(lines) + "\n")
     payload = {
         "stage": "quality_inspection",
@@ -405,6 +406,13 @@ def _report(mesh_stats: Dict[str, Any], table: Dict[str, Any],
     }
     out_json.write_text(json.dumps(payload, indent=2) + "\n")
     return payload
+
+
+def _rel(path: Path) -> str:
+    try:
+        return str(path.resolve().relative_to(ROOT_DIR))
+    except ValueError:
+        return str(path)
 
 
 def main() -> None:
@@ -431,7 +439,7 @@ def main() -> None:
           f"boundary {stats['boundary_edges']}, non-manifold {stats['nonmanifold_edges']}")
 
     out_dir = Path(args.out_dir)
-    view_dir = QA / "inspect"
+    view_dir = QA / "inspect" / mesh_path.stem
     if args.reuse and any(view_dir.glob("_view_*.png")):
         print("[inspect] reusing renders in qa/inspect")
     else:
@@ -451,7 +459,7 @@ def main() -> None:
     table = compare(analysis.get("features", {}), renders)
     payload = _report(stats, table, renders,
                       out_dir / "quality_report.md", out_dir / "quality_report.json",
-                      {"mesh": str(mesh_path.relative_to(ROOT_DIR)),
+                      {"mesh": _rel(mesh_path),
                        "analysis": str(analysis_path.relative_to(ROOT_DIR)),
                        "photo_votes": int(sum(v["n"] for v in analysis.get("features", {}).values())),
                        "photos_usable": analysis.get("photos", {}).get("usable", 0)})
@@ -460,7 +468,7 @@ def main() -> None:
     for k, v in table.items():
         print(f"  {v['label']:32s} subject {v['target']:.3f}  sculpt {v['sculpt']:.3f}  "
               f"{v['deviation_pct']:+6.1f}%  {v['verdict']}")
-    print(f"[inspect] wrote {(out_dir/'quality_report.md').relative_to(ROOT_DIR)}")
+    print(f"[inspect] wrote {_rel(out_dir/'quality_report.md')}")
 
 
 if __name__ == "__main__":

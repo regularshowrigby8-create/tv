@@ -9,3 +9,4 @@ __pycache__/
 *.pyc
 studio/public/models/qa/_*.png
 studio/public/models/qa/quick*.jpg
+studio/public/models/qa/inspect/orient/
